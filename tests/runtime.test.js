@@ -14,6 +14,14 @@ import { MODULE_ID, MODULE_PATH, MODULE_TITLE, translationKey } from "../src/scr
 import { moduleSocket } from "../src/scripts/socket/module-socket.js";
 import { getLibWrapper, LibWrapperFallback } from "../src/scripts/lib/libwrapper-shim.js";
 import { configureLogging, reportError } from "../src/scripts/logger.js";
+import {
+  AUTO_COLORS,
+  AUTO_THEME_GROUP,
+  autoThemeFor,
+  collectAutoThemes,
+  colorForPack,
+  withAutoThemes,
+} from "../src/scripts/features/compendium-theming/auto-theme.js";
 
 function createApiController(openApplication) {
   const api = new ModuleApi({ openApplication, socket: null });
@@ -89,7 +97,16 @@ test("lifecycle exposes the public API and active socket after services are read
   assert.ok(installedModule.api instanceof ModuleApi);
   assert.deepEqual(
     registered.map((entry) => entry.key),
-    ["configurations", "removeBanners", "bannerHeight", "hideSource", "labelAlignment", "applyMinimalCss", "debug"],
+    [
+      "configurations",
+      "removeBanners",
+      "bannerHeight",
+      "hideSource",
+      "labelAlignment",
+      "applyMinimalCss",
+      "autoTheme",
+      "debug",
+    ],
   );
   assert.ok(registered.every((entry) => entry.namespace === MODULE_ID));
   assert.equal(menus.length, 1);
@@ -424,4 +441,60 @@ test("template helpers use the module namespace and preserve existing registrati
   assert.throws(() => ConflictingHelpers.register(), /already registered/);
   assert.equal(registry[key], CustomHelpers.helpers.localize);
   assert.equal(Object.hasOwn(registry, `${MODULE_ID}-fresh`), false);
+});
+
+test("automatic themes derive a color and an icon from the pack name", () => {
+  assert.equal(autoThemeFor({}), null);
+  assert.equal(autoThemeFor({ id: "not a pack" }), null);
+
+  assert.deepEqual(autoThemeFor({ id: "dnd5e.spells", label: "Spells (SRD)", type: "Item" }), {
+    dataPack: "dnd5e.spells",
+    colorText: "#c9a6ff",
+    iconText: "fa-solid fa-wand-sparkles",
+  });
+  assert.equal(
+    autoThemeFor({ id: "dnd5e.classfeatures", label: "Class & Subclass Features (SRD)", type: "Item" }).iconText,
+    "fa-solid fa-star",
+  );
+  assert.equal(
+    autoThemeFor({ id: "dnd5e.subclasses", label: "Subclasses (SRD)", type: "Item" }).iconText,
+    "fa-solid fa-sitemap",
+  );
+  assert.equal(
+    autoThemeFor({ id: "dnd5e.classes", label: "Classes (SRD)", type: "Item" }).iconText,
+    "fa-solid fa-hat-wizard",
+  );
+  assert.equal(
+    autoThemeFor({ id: "dnd5e.monsters", label: "Monsters (SRD)", type: "Actor" }).iconText,
+    "fa-solid fa-dragon",
+  );
+
+  const unknown = autoThemeFor({ id: "acme.unknown", label: "Zeta", type: "JournalEntry" });
+  assert.equal(unknown.iconText, "fa-solid fa-book");
+  assert.ok(AUTO_COLORS.includes(unknown.colorText));
+  assert.equal(unknown.colorText, colorForPack("acme.unknown"));
+  assert.equal(colorForPack("acme.unknown"), colorForPack("acme.unknown"));
+});
+
+test("automatic themes skip the packs that already have a theme", () => {
+  const packs = new Map([
+    ["acme.spells", { metadata: { id: "acme.spells", label: "Spells", type: "Item" } }],
+    ["acme.monsters", { metadata: { id: "acme.monsters", label: "Monsters", type: "Actor" } }],
+    ["acme.rules", { metadata: { id: "acme.rules", label: "Rules", type: "JournalEntry" } }],
+  ]);
+  const explicit = { acme: [{ dataPack: "acme.spells", colorText: "#ff0000" }] };
+
+  assert.deepEqual(
+    collectAutoThemes(explicit, packs).map((theme) => theme.dataPack),
+    ["acme.monsters", "acme.rules"],
+  );
+  assert.deepEqual(collectAutoThemes(explicit, null), []);
+
+  assert.equal(withAutoThemes(explicit, { autoTheme: false }, packs), explicit);
+  const enabled = withAutoThemes(explicit, { autoTheme: true }, packs);
+  assert.equal(enabled.acme, explicit.acme);
+  assert.equal(enabled[AUTO_THEME_GROUP].length, 2);
+
+  const empty = {};
+  assert.equal(withAutoThemes(empty, { autoTheme: true }, new Map()), empty);
 });

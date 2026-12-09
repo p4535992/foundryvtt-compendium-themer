@@ -31,6 +31,10 @@
         "Name": "Apply Minimal CSS",
         "Hint": "Apply some style to the compendium directory for make the elements more small but still readable."
       },
+      "AutoTheme": {
+        "Name": "Automatic colors and icons",
+        "Hint": "Packs without a registered theme get a label color and an icon derived from their name: spells, monsters, items, tables and journals use their own color, and every other pack gets a stable color from its id. Registered themes always win."
+      },
       "Debug": {
         "Name": "Enable debugging",
         "Label": "Prints debug messages to the console",

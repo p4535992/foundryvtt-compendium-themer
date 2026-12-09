@@ -16,20 +16,32 @@
 
 ## Summary
 
-A very little module to add some custom compendium banner images, text color and style to the compendium directory. A small module to help better search for specific module compendiums when they start to be several.
+Compendium Themer styles the compendium directory so a large library stays readable: every pack can carry a banner image, a label color, a Font Awesome icon, a label background and its own font family.
 
-The module is built on the [Foundry VTT Module Template](https://github.com/p4535992/foundryvtt-module-template) toolchain and targets **Foundry VTT 14**. The current module and package version is **14.0.0**.
+The module targets **Foundry VTT 14** and keeps working on **Foundry VTT 13** through the same `ApplicationV2` hooks. The current version is **14.0.0**.
+
+## Screenshots
+
+The screenshots below come from a Foundry VTT 14.371 session with the **dnd5e** system.
+
+|            Core directory             |           Themed directory           |
+| :-----------------------------------: | :----------------------------------: |
+|  ![](./wiki/v14-directory-core.png)   | ![](./wiki/v14-directory-themes.png) |
+|          **Compact layout**           |    **Automatic colors and icons**    |
+| ![](./wiki/v14-directory-compact.png) |  ![](./wiki/v14-directory-auto.png)  |
+
+The second row shows the `applyMinimalCss` setting and the opt-in `autoTheme` setting, which derives a label color and an icon from the pack name without any registered theme.
 
 ## Features
 
-- Per-pack banner images, label colors, Font Awesome icons, label backgrounds and font families.
-- World settings for banner height, label alignment, source visibility, banner removal and a compact layout.
+- Per-pack banner images, label colors, Font Awesome icons, label backgrounds and font families, applied to the directory entry and to the opened pack window.
+- World settings for banner height, label alignment, source visibility, banner removal and a compact one-line layout.
+- An opt-in automatic theme that derives a label color and an icon from the pack name: spells, monsters, items, tables and journals get their own color, every other pack gets a stable color from its id, and a registered theme always wins.
 - Built-in themes for the supported modules listed below.
-- A public API that lets other modules register or remove their own themes at runtime.
-- A reusable `ModuleSettingsApplication` that reports the registered themes and the client debug setting.
+- A public API that registers, replaces or removes the themes of another module and rebuilds the directory.
+- A settings window that lists the registered themes and the client debug setting.
 - Native Foundry 14 remote queries through `ModuleSocket`, with an opt-in socketlib-style adapter.
 - Optional libWrapper integration with no registered wrappers in a fresh install.
-- Reproducible release packaging with `module.json` and `module.zip` assets.
 
 ## Installation
 
@@ -62,20 +74,6 @@ Foundry runs the generated JavaScript. Node, Vite, Sass, and linting tools are d
 
 ON DEMAND you can ask me to add other modules by open a issue on the github.
 
-## Example
-
-**BEFORE**
-
-![](./wiki/before1.png)
-
-**AFTER (without minimal css enabled)**
-
-![](./wiki/after_without_minimal_css.png)
-
-**AFTER (with minimal css enabled)**
-
-![](./wiki/after_with_minimal_css.png)
-
 ## Public API
 
 Macros and other modules reach the API at `game.modules.get("compendium-themer").api` after Foundry's `init` hook.
@@ -89,7 +87,7 @@ await api.openSettings();
 
 The full reference, including `addModule` and `removeModule`, is in the [module API guide](wiki/api/api.md).
 
-## Development commands
+## Development
 
 Copy `foundryconfig.example.json` to `foundryconfig.json` and set your local paths. Its `dataPath` is Foundry's **Data directory**, containing `modules`, `systems`, and `worlds`.
 
@@ -103,141 +101,16 @@ The link command connects `dist/compendium-themer/` to `Data/modules/compendium-
 
 | Command                                                           | Purpose                                                                   |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `npm run dev`                                                     | Create one development build with source maps.                            |
-| `npm run watch`                                                   | Rebuild while source and copied resources change.                         |
-| `npm run hot`                                                     | Start Vite's local proxy to the running Foundry server.                   |
-| `npm run stage`                                                   | Create a staging build.                                                   |
-| `npm run build`                                                   | Create the production distribution.                                       |
-| `npm run clean`                                                   | Clean managed build output while protecting live compendium data.         |
-| `npm run link`                                                    | Link the built module into the configured Foundry Data directory.         |
-| `npm run foundry -- --version 14`                                 | Launch a configured Foundry installation.                                 |
-| `npm run pack`                                                    | Build declared compendiums from source data.                              |
-| `npm run unpack`                                                  | Extract declared compendiums back into editable source data.              |
-| `npm run rename-module -- --help`                                 | Show the identity-change options.                                         |
-| `npm run lint`                                                    | Check JavaScript and JSON/source conventions.                             |
-| `npm run format:check`                                            | Check formatting without changing files.                                  |
-| `npm run format`                                                  | Format project text files.                                                |
-| `npm test`                                                        | Run behavioral tests with Node's built-in test runner.                    |
-| `npm run verify:package`                                          | Validate a built module and its manifest paths.                           |
+| `npm run dev` / `npm run watch`                                   | Create one development build, or rebuild while sources change.            |
+| `npm run build` / `npm run stage`                                 | Create the production distribution, or a staging build.                   |
 | `npm run check`                                                   | Run lint, formatting, types, docs, tests, build and package verification. |
 | `npm run release:prepare -- --tag 14.0.0 --repository OWNER/REPO` | Prepare release assets for the given version.                             |
-| `npm run upstream:check`                                          | Manually compare approved upstream files against the recorded baseline.   |
 
-## Source structure
-
-```text
-src/
-  module.json                 Package metadata and module identity
-  module.js                   Styles and lifecycle entry point
-  lang/
-    en.json                   English strings under __MODULE_ID__
-    ja.json                   Japanese strings under __MODULE_ID__
-  styles/
-    module.scss               Sass styles with injected $module-id
-  templates/
-    module-settings.hbs       Reusable settings template
-  assets/
-    module-icon.svg           Module icon
-    mmm/cover.webp            Banner artwork for a supported module
-    compendiums-mythos-workshop-dnd5e/cover.webp
-  scripts/
-    constants.js              Literal identity constants and derived paths
-    api.js                    ModuleApi class and readiness contract
-    module-registry.js        API attachment and guarded runtime socket alias
-    settings.js               Settings registration and access
-    handlebars-helpers.js     Module-scoped Handlebars helper registry
-    logger.js                 Module-scoped diagnostics
-    wrappers.js               Optional libWrapper integration
-    types.js                  Shared JSDoc typedefs
-    features/
-      compendium-theming/
-        theme-store.js        Built-in and stored themes
-        dom.js                Directory and pack-window theming
-        hooks.js              Render hooks and refresh scheduling
-    socket/
-      module-socket.js        ModuleSocket over native Foundry queries
-      handlers.js             Named operations and authorization policies
-      socketlib-proxy.js      Optional instance-method compatibility adapter
-    hooks/                    init, setup, and ready registration
-    applications/
-      module-settings.js      ModuleSettingsApplication
-    lib/
-      libwrapper-shim.js      Attributed optional fallback
-
-build/                        Node.js development, build, and release scripts
-tests/                        Built-in Node test runner suites
-wiki/                         Configuration, development, runtime, and release guides
-.github/workflows/            Checks and explicit publication workflows
-.github/RELEASE_TEMPLATE.md   English release installation section
-CHANGELOG.md                  Unreleased work and dated version history
-foundryconfig.example.json    Portable local configuration example
-upstream.json                 Template file hashes and workflow action pins
-vite.config.js                JavaScript Vite configuration
-```
-
-`src/` contains the authored runtime and resources. The package declares `main: "module.js"`; Foundry loads the generated entry listed in `src/module.json.esmodules`.
-
-Only three authored files contain the identity fields that need manual changes:
-
-| File                       | Identity and metadata                                                          |
-| -------------------------- | ------------------------------------------------------------------------------ |
-| `src/module.json`          | Module id, title, version, author information, compatibility, and project URLs |
-| `package.json`             | Matching package name and version, author information, and repository metadata |
-| `src/scripts/constants.js` | Literal `MODULE_ID`, `MODULE_TITLE`, and `MODULE_VERSION`                      |
-
-The module id must match the package name and `MODULE_ID`. The title must match `MODULE_TITLE`, and all three version fields must agree exactly. Translation source uses the root key `__MODULE_ID__`; build, watch, and hot mode replace that root structurally with the current id.
-
-### Where the theming lives
-
-`src/scripts/features/compendium-theming/` owns the module behavior:
-
-- `theme-store.js` holds the built-in themes, validates caller definitions and persists them in the world-scoped `configurations` setting.
-- `dom.js` applies the themes to the rendered directory and to an opened pack window. It resolves the directory through `#compendium`, `[data-tab="compendium"]`, `.compendium-sidebar` and `[data-application-part="directory"]`, and addresses packs through their stable `data-pack` attribute, so the module tolerates the Foundry 13 and 14 markup.
-- `hooks.js` binds `renderCompendiumDirectory` and `renderCompendium`, reads the client preferences and coalesces refreshes after a settings change.
-
-Foundry 13 and 14 render these applications with `ApplicationV2`, so the legacy `renderSidebarTab` hook is not used. The DOM contract is verified by the automated tests only at the function level; a real Foundry smoke test is still required, as described in [verification](wiki/verification.md).
-
-## Distribution and release assets
-
-A build produces the complete module beneath its ID:
-
-```text
-dist/
-  compendium-themer/
-    module.json
-    module.js
-    styles/
-      module.css
-    lang/
-    templates/
-    assets/
-    wiki/
-    LICENSE
-    README.md
-    CHANGELOG.md
-```
-
-Source code, local configuration, build tools, and development dependencies are not part of the installable package.
-
-The release preparation command builds in a separate staging directory and emits `artifacts/module.json` and `artifacts/module.zip`. The ZIP retains the `compendium-themer/` directory, and the attached `module.json` and the manifest inside the ZIP must be byte-identical.
-
-For a release tagged `14.0.0`, the generated manifest uses:
-
-```json
-{
-    "version": "14.0.0",
-    "manifest": "https://github.com/p4535992/foundryvtt-compendium-themer/releases/latest/download/module.json",
-    "download": "https://github.com/p4535992/foundryvtt-compendium-themer/releases/download/14.0.0/module.zip"
-}
-```
-
-The manual publication workflow requires a complete version input such as `14.0.0` or `14.0.0-rc.1`. The selected version becomes the Git tag and the version of the generated release manifests without rewriting source metadata. See [releasing](wiki/releasing.md) for the workflows, validation gates and draft recovery.
+The remaining commands (`clean`, `link`, `foundry`, `pack`, `unpack`, `rename-module`, `lint`, `format`, `test`, `verify:package`, `upstream:check`) are documented in the [development guide](wiki/development.md).
 
 ## Verification
 
-Run `npm run check` before a release. The behavioral tests cover initialization, settings registration, theming lookups, optional wrapping, safe local tooling, release manifests, archive layout, and packaging failures.
-
-Build-time checks do not replace a Foundry runtime check. Test the module in a clean v14 world, open the compendium directory and a themed pack, toggle every world setting, check localization and console errors, and verify the installed ZIP rather than only the source tree. The manifest declares `verified: 14`; if that smoke test fails, lower the declared compatibility before publishing.
+Run `npm run check` before a release. Build-time checks do not replace a runtime check: open the directory and a themed pack, toggle every world setting, and confirm the console stays clean, as described in [verification](wiki/verification.md). The manifest declares `verified: 14`; if that check fails, lower the declared compatibility before publishing.
 
 ## Changelog
 

@@ -7,6 +7,7 @@
 
 import { MODULE_ID } from "../../constants.js";
 import { logger, reportError } from "../../logger.js";
+import { withAutoThemes } from "./auto-theme.js";
 import { applyPackHeader, applyThemes } from "./dom.js";
 import { getThemes } from "./theme-store.js";
 
@@ -40,6 +41,7 @@ export function readThemeOptions() {
     hideSource: Boolean(read("hideSource", false)),
     removeBanners: Boolean(read("removeBanners", false)),
     applyMinimalCss: Boolean(read("applyMinimalCss", false)),
+    autoTheme: Boolean(read("autoTheme", false)),
   };
 }
 
@@ -50,7 +52,8 @@ export function readThemeOptions() {
  */
 export function refreshTheming(root = globalThis.document) {
   try {
-    applyThemes(root, { themes: getThemes(), options: readThemeOptions() });
+    const options = readThemeOptions();
+    applyThemes(root, { themes: withAutoThemes(getThemes(), options), options });
   } catch (error) {
     reportError("Applying the compendium themes", error, { notify: false });
   }
@@ -79,7 +82,8 @@ export function refreshPackTheming(application, element) {
   const packId = application?.collection?.metadata?.id;
   if (!packId || !element) return;
   try {
-    for (const entries of Object.values(getThemes())) {
+    const themes = withAutoThemes(getThemes(), readThemeOptions());
+    for (const entries of Object.values(themes)) {
       if (!Array.isArray(entries)) continue;
       for (const theme of entries) {
         if (theme.dataPack === packId) applyPackHeader(element, theme);

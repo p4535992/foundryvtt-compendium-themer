@@ -10,6 +10,7 @@ All notable changes to this module are documented in this file. Group entries un
 - A public `refresh()` method that re-applies the stored themes to the rendered interface.
 - The settings window now lists the registered themes and the number of themed packs.
 - The manifest declares `flags.hotReload` for `styles`, `templates` and `lang`, so a Foundry development server reloads those assets.
+- An opt-in `autoTheme` world setting that derives a label color and a Font Awesome icon from the pack name: spells, monsters, items, tables and journals get their own color, every other pack gets a stable color from its id, and a registered theme always wins.
 
 ### Changed
 
@@ -21,6 +22,7 @@ All notable changes to this module are documented in this file. Group entries un
 - The compact layout, hidden source and hidden banners are applied through marker classes derived from the module id instead of inline styles.
 - `addModule` and `removeModule` validate their input and return the stored theme map.
 - The reset settings menu opens a `DialogV2` confirmation instead of a `FormApplication` dialog.
+- The README is now a concise feature overview with Foundry 14 screenshots of the `dnd5e` directory, instead of the template source and distribution guides.
 
 ### Removed
 
