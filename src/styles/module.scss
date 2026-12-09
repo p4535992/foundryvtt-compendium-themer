@@ -79,21 +79,38 @@
     display: none !important;
 }
 
+// The compact layout replaces the banner with a single row. Foundry 13 and 14
+// position the label and the footer over the banner, so both are reset to the
+// normal flow before the row is built.
 .#{$module-id}-minimal {
     .directory-item.compendium {
         position: relative;
+        display: flex;
         flex-direction: row;
         align-items: center;
+        gap: 0.4rem;
         height: unset !important;
+        min-height: 24px;
         line-height: 24px;
     }
 
+    // A 24px row cannot host a banner image, so the compact layout keeps the
+    // icon and the label only.
+    .directory-item.compendium .compendium-banner {
+        display: none !important;
+    }
+
     .directory-item.compendium .compendium-name {
+        position: static;
+        inset: auto;
         display: flex;
+        flex: 0 1 auto;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 6px;
         max-width: 70%;
-        margin-right: 0;
-        margin-left: 1px;
-        padding-top: 0;
+        margin: 0 0 0 6px;
+        padding: 0;
         text-align: left;
         white-space: normal;
     }
@@ -102,22 +119,18 @@
         align-self: center;
     }
 
-    .directory-item.compendium .compendium-name a {
-        margin-top: 1px;
-        margin-bottom: 1px;
-        padding-top: 1px;
-        padding-bottom: 1px;
+    .directory-item.compendium .compendium-name strong {
+        text-align: left;
     }
 
     .directory-item.compendium .compendium-footer {
-        position: relative;
-        top: unset;
-        left: unset;
-        display: flex;
-        justify-content: right;
-        width: unset;
-        height: unset;
+        position: static;
+        inset: auto;
         margin-right: 1rem;
+        margin-left: auto;
+        padding: 0;
+        border: 0;
+        background: none;
         text-align: right;
     }
 
@@ -129,12 +142,13 @@
     }
 
     .directory-item.compendium .status-icons {
-        right: 0;
+        position: static;
+        inset: auto;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         height: 100%;
-        padding: 3px 3px 3px 0;
+        padding: 0 3px 0 0;
         font-size: 50%;
     }
 

@@ -6,7 +6,7 @@
 /** @import { LifecycleStatus, ModuleStatus, SettingsView, Theme, ThemeMap } from "./types.js" */
 
 import { getModuleVersion, MODULE_ID, MODULE_TITLE } from "./constants.js";
-import { refreshTheming } from "./features/compendium-theming/hooks.js";
+import { refreshTheming, rerenderCompendiumDirectory } from "./features/compendium-theming/hooks.js";
 import {
   addModuleTheme,
   getThemes as readThemes,
@@ -162,6 +162,7 @@ export class ModuleApi {
   async addModule(moduleId, options) {
     const themes = await addModuleTheme(moduleId, options);
     refreshTheming();
+    rerenderCompendiumDirectory();
     return themes;
   }
 
@@ -173,6 +174,7 @@ export class ModuleApi {
   async removeModule(moduleId) {
     const themes = await removeModuleTheme(moduleId);
     refreshTheming();
+    rerenderCompendiumDirectory();
     return themes;
   }
 

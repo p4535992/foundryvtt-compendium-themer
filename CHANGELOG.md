@@ -9,6 +9,7 @@ All notable changes to this module are documented in this file. Group entries un
 - Support for Foundry Virtual Tabletop 13 and 14 through `ApplicationV2` render hooks (`renderCompendiumDirectory` and `renderCompendium`) instead of the removed `renderSidebarTab` hook.
 - A public `refresh()` method that re-applies the stored themes to the rendered interface.
 - The settings window now lists the registered themes and the number of themed packs.
+- The manifest declares `flags.hotReload` for `styles`, `templates` and `lang`, so a Foundry development server reloads those assets.
 
 ### Changed
 
@@ -29,6 +30,11 @@ All notable changes to this module are documented in this file. Group entries un
 ### Fixed
 
 - Theme selectors are built only from validated `data-pack` values, so a malformed pack reference can no longer break the directory rendering.
+- The directory banner now replaces the image `src` rendered by Foundry 13 and 14 instead of the legacy lazy `data-src`, so a theme banner is actually visible.
+- The opened pack window is themed from its rendered collection, because Foundry 13 and 14 do not expose the pack reference as a `data-pack` attribute on the window element.
+- Label alignment now sets the `justify-content` of the pack label, which is the element Foundry 13 and 14 position over the banner; the previous `align-items` value had no effect on that markup.
+- An empty `iconText` keeps the icon chosen by the core instead of removing it.
+- Adding or removing a theme rebuilds the compendium directory, so a removed theme stops applying on every client, including the player sessions that receive the world setting.
 
 ## [12.0.0]
 

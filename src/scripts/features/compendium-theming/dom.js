@@ -30,6 +30,9 @@ const DIRECTORY_ROOTS = [
 /** Pack references accepted by the runtime selectors, such as `mmm.mmmm`. */
 const PACK_PATTERN = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/u;
 
+/** Label alignments accepted by the `labelAlignment` setting. */
+const ALIGNMENTS = new Set(["start", "center", "end"]);
+
 /** Preferences used before the world settings become readable. */
 export const DEFAULT_OPTIONS = Object.freeze({
   bannerHeight: 70,
@@ -91,12 +94,57 @@ function applyLabelStyle(element, theme) {
 
 /**
  * Replace the icon classes of a pack label.
+ *
+ * An empty `iconText` keeps the icon chosen by the core, which is what the
+ * built-in themes expect for the packs that should not be overridden.
  * @param {Element | null} icon
  * @param {Theme} theme
  * @returns {void}
  */
 function applyIcon(icon, theme) {
-  if (icon && theme.iconText) icon.setAttribute("class", theme.iconText);
+  if (!(icon instanceof Element)) return;
+  const classes = theme.iconText?.trim();
+  if (!classes) return;
+  icon.setAttribute("class", classes);
+}
+
+/**
+ * Point a banner element at the theme image.
+ *
+ * Foundry 13 and 14 render the directory banner as an `<img src>` while older
+ * markup exposed a lazy `data-src`, so both containers are supported.
+ * @param {Element | null} banner
+ * @param {string | undefined} image
+ * @returns {void}
+ */
+function applyBannerImage(banner, image) {
+  if (!(banner instanceof HTMLElement) || !image) return;
+  if ("src" in banner) banner.src = image;
+  else banner.dataset.src = image;
+}
+
+/**
+ * Align the pack label inside its directory entry.
+ *
+ * Foundry 13 and 14 position `.compendium-name` over the banner with a centered
+ * flex row, so the alignment is a `justify-content` value. Legacy markup aligned
+ * the whole entry instead, which stays supported as a fallback.
+ * @param {Element} entry
+ * @param {string} alignment
+ * @returns {void}
+ */
+function applyLabelAlignment(entry, alignment) {
+  const value = ALIGNMENTS.has(alignment) ? alignment : "center";
+  const label = entry.querySelector(".compendium-name");
+  if (!(label instanceof HTMLElement)) {
+    entry.style.alignItems = value;
+    return;
+  }
+  label.style.justifyContent = value;
+  const text = label.querySelector("strong");
+  if (text instanceof HTMLElement) {
+    text.style.textAlign = value === "start" ? "left" : value === "end" ? "right" : "center";
+  }
 }
 
 /**
@@ -123,8 +171,7 @@ function findPackContainers(root, dataPack) {
  * @returns {void}
  */
 function themeEntry(entry, theme) {
-  const banner = entry.querySelector(".compendium-banner") ?? entry.querySelector("img");
-  if (banner instanceof HTMLElement && theme.bannerImage) banner.dataset.src = theme.bannerImage;
+  applyBannerImage(entry.querySelector(".compendium-banner") ?? entry.querySelector("img"), theme.bannerImage);
 
   const label = entry.querySelector(".compendium-name") ?? entry.querySelector("h3");
   if (label instanceof HTMLElement) applyLabelStyle(label, theme);
@@ -144,9 +191,12 @@ function themeEntry(entry, theme) {
  * @param {Theme} theme
  * @returns {void}
  */
-function themeHeader(container, theme) {
+export function applyPackHeader(container, theme) {
   const banner = container.querySelector(".header-banner");
   if (banner instanceof HTMLElement && theme.bannerImage) {
+    // The core renders the pack banner as an image when the pack declares one,
+    // so the theme image replaces it; the background covers packs without one.
+    applyBannerImage(banner.querySelector("img"), theme.bannerImage);
     banner.style.backgroundImage = `url('${theme.bannerImage}')`;
     banner.style.backgroundRepeat = "no-repeat";
     banner.style.backgroundPosition = "center";
@@ -178,12 +228,11 @@ function themeDirectory(directory, themes, options) {
   toggleClass(directory, HIDE_BANNERS_CLASS, Boolean(options.removeBanners));
 
   const entries = queryAll(directory, "[data-pack]");
-  if (!options.applyMinimalCss) {
-    for (const entry of entries) {
-      if (!(entry instanceof HTMLElement)) continue;
-      entry.style.alignItems = options.labelAlignment;
-      entry.style.height = `${options.bannerHeight}px`;
-    }
+  const alignment = options.applyMinimalCss ? "start" : options.labelAlignment;
+  for (const entry of entries) {
+    if (!(entry instanceof HTMLElement)) continue;
+    if (!options.applyMinimalCss) entry.style.height = `${options.bannerHeight}px`;
+    applyLabelAlignment(entry, alignment);
   }
 
   for (const entriesForModule of Object.values(themes)) {
@@ -211,7 +260,7 @@ export function applyThemes(root = globalThis.document, { themes = {}, options =
   for (const entriesForModule of Object.values(themes)) {
     if (!Array.isArray(entriesForModule)) continue;
     for (const theme of entriesForModule) {
-      for (const container of findPackContainers(root, theme.dataPack)) themeHeader(container, theme);
+      for (const container of findPackContainers(root, theme.dataPack)) applyPackHeader(container, theme);
     }
   }
 }

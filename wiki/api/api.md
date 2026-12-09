@@ -49,7 +49,7 @@ console.log(Object.keys(themes));
 
 ### `addModule(moduleId, options)`
 
-Adds or replaces the themes owned by one module and re-applies them to the rendered directory.
+Adds or replaces the themes owned by one module and rebuilds the rendered directory.
 
 | Param      | Type               | Description                               |
 | ---------- | ------------------ | ----------------------------------------- |
@@ -87,7 +87,7 @@ await game.modules.get("compendium-themer").api.addModule("mmm", [
 
 ### `removeModule(moduleId)`
 
-Removes the themes owned by one module and re-applies the remaining configuration.
+Removes the themes owned by one module and rebuilds the rendered directory, so the core look comes back. The stored configuration is a world setting, therefore the core synchronizes it to every client and each of them rebuilds its own directory.
 
 ```js
 await game.modules.get("compendium-themer").api.removeModule("mmm");
@@ -95,7 +95,7 @@ await game.modules.get("compendium-themer").api.removeModule("mmm");
 
 ### `refresh()`
 
-Re-applies the stored themes to the rendered interface. Use it after changing a world setting outside the settings window.
+Re-applies the stored themes to the rendered interface without rebuilding it. Use it after changing a world setting outside the settings window.
 
 ```js
 game.modules.get("compendium-themer").api.refresh();

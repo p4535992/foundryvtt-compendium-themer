@@ -7,11 +7,12 @@
 
 import { MODULE_ID } from "../../constants.js";
 import { logger, reportError } from "../../logger.js";
-import { applyThemes } from "./dom.js";
+import { applyPackHeader, applyThemes } from "./dom.js";
 import { getThemes } from "./theme-store.js";
 
 let registered = false;
 let pendingRefresh;
+let pendingReload;
 
 /**
  * Read the client preferences that control the directory theming.
@@ -65,6 +66,62 @@ export function scheduleRefresh() {
 }
 
 /**
+ * Apply the theme of the opened pack to its window header.
+ *
+ * Foundry 13 and 14 do not expose the pack reference as a `data-pack` attribute
+ * on the window element, so the collection id comes from the rendered
+ * application instead of a DOM selector.
+ * @param {object} application - The rendered `Compendium` application.
+ * @param {ParentNode} [element] - The rendered window element.
+ * @returns {void}
+ */
+export function refreshPackTheming(application, element) {
+  const packId = application?.collection?.metadata?.id;
+  if (!packId || !element) return;
+  try {
+    for (const entries of Object.values(getThemes())) {
+      if (!Array.isArray(entries)) continue;
+      for (const theme of entries) {
+        if (theme.dataPack === packId) applyPackHeader(element, theme);
+      }
+    }
+  } catch (error) {
+    reportError("Applying the compendium pack theme", error, { notify: false });
+  }
+}
+
+/**
+ * Re-render the compendium directory so the current themes are applied to a
+ * clean DOM.
+ *
+ * Applying a theme only adds classes and inline styles, so a directory that is
+ * already rendered keeps the previous look until the core renders it again.
+ * @returns {void}
+ */
+export function rerenderCompendiumDirectory() {
+  const directory = globalThis.ui?.compendium;
+  if (!directory?.rendered) return;
+  Promise.resolve(directory.render({ force: true })).catch((error) => {
+    reportError("Re-rendering the compendium directory", error, { notify: false });
+  });
+}
+
+/**
+ * Rebuild the directory once after a burst of stored theme changes.
+ *
+ * The world setting is synchronized by the core, so this also restores the core
+ * look on every other client when a theme is removed.
+ * @returns {void}
+ */
+export function scheduleThemeReload() {
+  clearTimeout(pendingReload);
+  pendingReload = setTimeout(() => {
+    rerenderCompendiumDirectory();
+    refreshTheming();
+  }, 50);
+}
+
+/**
  * Register the render hooks for the directory and the opened pack window.
  * @returns {void}
  */
@@ -72,5 +129,5 @@ export function registerThemingHooks() {
   if (registered) return;
   registered = true;
   Hooks.on("renderCompendiumDirectory", (_application, element) => refreshTheming(element));
-  Hooks.on("renderCompendium", (_application, element) => refreshTheming(element));
+  Hooks.on("renderCompendium", (application, element) => refreshPackTheming(application, element));
 }

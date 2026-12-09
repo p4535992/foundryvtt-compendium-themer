@@ -4,7 +4,7 @@
  */
 
 import { MODULE_ID, translationKey } from "./constants.js";
-import { scheduleRefresh } from "./features/compendium-theming/hooks.js";
+import { scheduleRefresh, scheduleThemeReload } from "./features/compendium-theming/hooks.js";
 import { THEME_SETTING_KEY } from "./features/compendium-theming/theme-store.js";
 import { configureLogging, reportError } from "./logger.js";
 
@@ -136,7 +136,7 @@ export function registerSettings() {
     config: false,
     type: Object,
     default: {},
-    onChange: scheduleRefresh,
+    onChange: scheduleThemeReload,
   });
 
   game.settings.register(MODULE_ID, SETTING_KEYS.removeBanners, {
