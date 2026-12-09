@@ -1,55 +1,49 @@
 {
-    "id": "compendium-themer",
-    "title": "Compendium Themer",
-    "description": "A very little module to add some custom compendium banner images, text color and style to the compendium directory. A small module to help better search for specific module compendiums when they start to be several.",
-    "version": "12.0.0",
-    "authors": [
-        {
-            "name": "p4535992",
-            "url": "https://github.com/p4535992",
-            "discord": "",
-            "twitter": "",
-            "patreon": "",
-            "github": "p4535992",
-            "ko-fi": "",
-            "reddit": "",
-            "email": ""
-        }
-    ],
-    "type": "module",
-    "socket": true,
-    "scripts": [],
-    "esmodules": ["module.js"],
-    "styles": [],
-    "packs": [],
-    "languages": [
-        {
-            "lang": "en",
-            "name": "English",
-            "path": "languages/en.json",
-            "flags": {}
-        },
-        {
-            "lang": "ja",
-            "name": "日本語",
-            "path": "languages/ja.json",
-            "flags": {}
-        }
-    ],
-    "compatibility": {
-        "minimum": 12,
-        "verified": 12,
-        "maximum": 12
-    },
-    "url": "https://github.com/p4535992/foundryvtt-compendium-themer",
-    "manifest": "https://github.com/p4535992/foundryvtt-compendium-themer/releases/download/12.0.0/module.json",
-    "download": "https://github.com/p4535992/foundryvtt-compendium-themer/releases/download/12.0.0/module.zip",
-    "readme": "https://github.com/p4535992/foundryvtt-compendium-themer/blob/master/README.md",
-    "changelog": "https://github.com/p4535992/foundryvtt-compendium-themer/blob/master/CHANGELOG.md",
-    "bugs": "https://github.com/p4535992/foundryvtt-compendium-themer/issues",
-    "relationships": {
-        "systems": [],
-        "requires": [],
-        "conflicts": []
+  "id": "compendium-themer",
+  "title": "Compendium Themer",
+  "description": "A very little module to add some custom compendium banner images, text color and style to the compendium directory. A small module to help better search for specific module compendiums when they start to be several.",
+  "version": "14.0.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14",
+    "maximum": "14"
+  },
+  "authors": [
+    {
+      "name": "p4535992",
+      "url": "https://github.com/p4535992"
     }
+  ],
+  "esmodules": ["module.js"],
+  "scripts": [],
+  "styles": ["styles/module.css"],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "ja",
+      "name": "日本語",
+      "path": "lang/ja.json"
+    }
+  ],
+  "packs": [],
+  "packFolders": [],
+  "persistentStorage": false,
+  "relationships": {
+    "systems": [],
+    "requires": []
+  },
+  "socket": true,
+  "library": false,
+  "url": "https://github.com/p4535992/foundryvtt-compendium-themer",
+  "manifest": "https://github.com/p4535992/foundryvtt-compendium-themer/releases/latest/download/module.json",
+  "download": "https://github.com/p4535992/foundryvtt-compendium-themer/releases/download/14.0.0/module.zip",
+  "license": "https://github.com/p4535992/foundryvtt-compendium-themer/blob/master/LICENSE",
+  "readme": "https://github.com/p4535992/foundryvtt-compendium-themer/blob/master/README.md",
+  "bugs": "https://github.com/p4535992/foundryvtt-compendium-themer/issues",
+  "changelog": "https://github.com/p4535992/foundryvtt-compendium-themer/releases",
+  "media": []
 }

@@ -1,167 +1,246 @@
-import CONSTANTS from "./constants";
-import { log } from "./lib/lib.js";
+/**
+ * Manage client diagnostics and the world theme configuration.
+ * @module
+ */
 
-const debouncedRender = debounce(() => ui.sidebar?.render(false), 50);
+import { MODULE_ID, translationKey } from "./constants.js";
+import { scheduleRefresh } from "./features/compendium-theming/hooks.js";
+import { THEME_SETTING_KEY } from "./features/compendium-theming/theme-store.js";
+import { configureLogging, reportError } from "./logger.js";
 
-const TYPES = ["Actor", "Adventure", "Cards", "JournalEntry", "Item", "Macro", "Playlist", "RollTable", "Scene"];
+/** Module-scoped settings keys. */
+export const SETTING_KEYS = Object.freeze({
+  debug: "debug",
+  configurations: THEME_SETTING_KEY,
+  removeBanners: "removeBanners",
+  bannerHeight: "bannerHeight",
+  hideSource: "hideSource",
+  labelAlignment: "labelAlignment",
+  applyMinimalCss: "applyMinimalCss",
+});
 
-export function registerSettings() {
-    game.settings.registerMenu(CONSTANTS.MODULE_ID, "resetAllSettings", {
-        name: `${CONSTANTS.MODULE_ID}.settings.reset.name`,
-        hint: `${CONSTANTS.MODULE_ID}.settings.reset.hint`,
-        icon: "fas fa-coins",
-        type: ResetSettingsDialog,
-        restricted: true,
-    });
-
-    game.settings.register(CONSTANTS.MODULE_ID, "configurations", {
-        name: `${CONSTANTS.MODULE_ID}.settings.configurations.name`,
-        hint: `${CONSTANTS.MODULE_ID}.settings.configurations.hint`,
-        scope: "world",
-        config: false,
-        type: Object,
-        default: {},
-        onChange: debouncedRender,
-    });
-
-    game.settings.register(CONSTANTS.MODULE_ID, "removeBanners", {
-        name: `${CONSTANTS.MODULE_ID}.settings.removeBanners.name`,
-        hint: `${CONSTANTS.MODULE_ID}.settings.removeBanners.hint`,
-        type: Boolean,
-        default: false,
-        scope: "world",
-        config: true,
-        restricted: true,
-        requiresReload: false,
-        onChange: debouncedRender,
-    });
-
-    game.settings.register(CONSTANTS.MODULE_ID, "bannerHeight", {
-        name: `${CONSTANTS.MODULE_ID}.settings.bannerHeight.name`,
-        hint: `${CONSTANTS.MODULE_ID}.settings.bannerHeight.hint`,
-        type: Number,
-        range: {
-            min: 24,
-            max: 100,
-            step: 5,
-        },
-        default: 70,
-        scope: "world",
-        config: true,
-        restricted: true,
-        requiresReload: false,
-        onChange: debouncedRender,
-    });
-
-    game.settings.register(CONSTANTS.MODULE_ID, "hideSource", {
-        name: `${CONSTANTS.MODULE_ID}.settings.hideSource.name`,
-        hint: `${CONSTANTS.MODULE_ID}.settings.hideSource.hint`,
-        type: Boolean,
-        default: false,
-        scope: "world",
-        config: true,
-        restricted: true,
-        requiresReload: false,
-        onChange: debouncedRender,
-    });
-
-    game.settings.register(CONSTANTS.MODULE_ID, "labelAlignment", {
-        name: `${CONSTANTS.MODULE_ID}.settings.labelAlignment.name`,
-        hint: `${CONSTANTS.MODULE_ID}.settings.labelAlignment.hint`,
-        type: String,
-        choices: {
-            start: `${CONSTANTS.MODULE_ID}.settings.labelAlignment.choices.start`,
-            center: `${CONSTANTS.MODULE_ID}.settings.labelAlignment.choices.center`,
-            end: `${CONSTANTS.MODULE_ID}.settings.labelAlignment.choices.end`,
-        },
-        default: "center",
-        scope: "world",
-        config: true,
-        restricted: true,
-        requiresReload: false,
-        onChange: debouncedRender,
-    });
-
-    game.settings.register(CONSTANTS.MODULE_ID, "applyMinimalCss", {
-        name: `${CONSTANTS.MODULE_ID}.settings.applyMinimalCss.name`,
-        hint: `${CONSTANTS.MODULE_ID}.settings.applyMinimalCss.hint`,
-        scope: "world",
-        config: true,
-        default: false,
-        type: Boolean,
-        onChange: debouncedRender,
-    });
-
-    // for (const t of TYPES) {
-    //   game.settings.register(CONSTANTS.MODULE_ID, t, {
-    //     name: `${t} Banner`,
-    //     hint: `Compendium banner image for ${t} document type.`,
-    //     type: String,
-    //     default: deepClone(CONFIG[t].compendiumBanner),
-    //     filePicker: "image",
-    //     scope: "world",
-    //     config: true,
-    //     restricted: true,
-    //     requiresReload: false,
-    //     onChange: (value) => {
-    //       CONFIG[t].compendiumBanner = value;
-    //       debouncedRender();
-    //     },
-    //   });
-
-    //   CONFIG[t].compendiumBanner = game.settings.get(CONSTANTS.MODULE_ID, t);
-    // }
-
-    // =====================================================================
-
-    game.settings.register(CONSTANTS.MODULE_ID, "debug", {
-        name: `${CONSTANTS.MODULE_ID}.settings.debug.name`,
-        hint: `${CONSTANTS.MODULE_ID}.settings.debug.hint`,
-        scope: "client",
-        config: true,
-        default: false,
-        type: Boolean,
-    });
-
-    // ========================================================================
+/**
+ * Read the issue tracker from the installed module's manifest.
+ * @returns {string | null}
+ */
+export function getIssueTrackerUrl() {
+  const url = URL.parse(game.modules.get(MODULE_ID)?.bugs ?? "");
+  return url?.protocol === "https:" || url?.protocol === "http:" ? url.href : null;
 }
 
-class ResetSettingsDialog extends FormApplication {
-    constructor(...args) {
-        //@ts-ignore
-        super(...args);
-        //@ts-ignore
-        return new Dialog({
-            title: game.i18n.localize(`${CONSTANTS.MODULE_ID}.dialogs.resetsettings.title`),
-            content:
-                '<p style="margin-bottom:1rem;">' +
-                game.i18n.localize(`${CONSTANTS.MODULE_ID}.dialogs.resetsettings.content`) +
-                "</p>",
-            buttons: {
-                confirm: {
-                    icon: '<i class="fas fa-check"></i>',
-                    label: game.i18n.localize(`${CONSTANTS.MODULE_ID}.dialogs.resetsettings.confirm`),
-                    callback: async () => {
-                        const worldSettings = game.settings.storage
-                            ?.get("world")
-                            ?.filter((setting) => setting.key.startsWith(`${CONSTANTS.MODULE_ID}.`));
-                        for (let setting of worldSettings) {
-                            log(`Reset setting '${setting.key}'`);
-                            await setting.delete();
-                        }
-                        //window.location.reload();
-                    },
-                },
-                cancel: {
-                    icon: '<i class="fas fa-times"></i>',
-                    label: game.i18n.localize(`${CONSTANTS.MODULE_ID}.dialogs.resetsettings.cancel`),
-                },
-            },
-            default: "cancel",
-        });
-    }
+/**
+ * Add a read-only link beside this module's registered settings.
+ * @param {unknown} _app
+ * @param {HTMLElement} element
+ * @returns {void}
+ */
+function addIssueTrackerLink(_app, element) {
+  const settings =
+    element.querySelector(`[name="${MODULE_ID}.${SETTING_KEYS.debug}"]`)?.closest(".form-group")?.parentElement ??
+    element.querySelector(`.tab[data-tab="${MODULE_ID}"]`);
+  if (!settings || settings.querySelector(`[id="${MODULE_ID}-issue-tracker"]`)) return;
 
-    async _updateObject(event, formData = undefined) {
-        // do nothing
+  const href = getIssueTrackerUrl();
+  if (!href) return;
+
+  const link = document.createElement("a");
+  link.href = href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = game.i18n.localize(translationKey("Settings.ReportIssue"));
+
+  const row = document.createElement("div");
+  row.id = `${MODULE_ID}-issue-tracker`;
+  row.className = "form-group";
+  row.append(link);
+  settings.append(row);
+}
+
+/**
+ * Delete every stored world setting owned by this module.
+ * @returns {Promise<number>}
+ */
+async function resetWorldSettings() {
+  const storage = game.settings.storage?.get("world");
+  const owned = [...(storage ?? [])].filter((setting) => String(setting.key).startsWith(`${MODULE_ID}.`));
+  for (const setting of owned) await setting.delete();
+  scheduleRefresh();
+  return owned.length;
+}
+
+/**
+ * Ask for confirmation and reset the stored world settings.
+ * @param {typeof foundry.applications.api.DialogV2} DialogV2
+ * @returns {Promise<void>}
+ */
+async function confirmReset(DialogV2) {
+  const confirmed = await DialogV2.confirm({
+    window: { title: game.i18n.localize(translationKey("Dialogs.ResetSettings.Title")) },
+    content: `<p>${game.i18n.localize(translationKey("Dialogs.ResetSettings.Content"))}</p>`,
+    modal: true,
+    rejectClose: false,
+    yes: { label: game.i18n.localize(translationKey("Dialogs.ResetSettings.Confirm")), icon: "fa-solid fa-check" },
+    no: { label: game.i18n.localize(translationKey("Dialogs.ResetSettings.Cancel")), icon: "fa-solid fa-times" },
+  });
+  if (!confirmed) return;
+  try {
+    await resetWorldSettings();
+    ui.notifications?.info(game.i18n.localize(translationKey("Dialogs.ResetSettings.Done")));
+  } catch (error) {
+    reportError("Resetting the module settings", error);
+  }
+}
+
+/**
+ * Create the settings menu launcher for the running Foundry build.
+ *
+ * The menu type must be an `ApplicationV2` subclass, so the base class is
+ * resolved when the settings are registered instead of at module load. The
+ * launcher opens a confirmation dialog instead of rendering its own window.
+ * @returns {new () => {render: () => unknown}}
+ */
+function createResetSettingsMenu() {
+  const { ApplicationV2, DialogV2 } = foundry.applications.api;
+  return class ResetSettingsMenu extends ApplicationV2 {
+    static DEFAULT_OPTIONS = { id: `${MODULE_ID}-reset-settings` };
+
+    /**
+     * Open the confirmation dialog instead of rendering a window.
+     * @returns {this}
+     */
+    render() {
+      void confirmReset(DialogV2);
+      return this;
     }
+  };
+}
+
+/**
+ * Register the module settings, the reset menu and the issue tracker link.
+ * @returns {void}
+ */
+export function registerSettings() {
+  game.settings.registerMenu(MODULE_ID, "resetAllSettings", {
+    name: translationKey("Menus.Reset.Name"),
+    label: translationKey("Menus.Reset.Label"),
+    hint: translationKey("Menus.Reset.Hint"),
+    icon: "fa-solid fa-coins",
+    type: createResetSettingsMenu(),
+    restricted: true,
+  });
+
+  game.settings.register(MODULE_ID, SETTING_KEYS.configurations, {
+    name: translationKey("Settings.Configurations.Name"),
+    hint: translationKey("Settings.Configurations.Hint"),
+    scope: "world",
+    config: false,
+    type: Object,
+    default: {},
+    onChange: scheduleRefresh,
+  });
+
+  game.settings.register(MODULE_ID, SETTING_KEYS.removeBanners, {
+    name: translationKey("Settings.RemoveBanners.Name"),
+    hint: translationKey("Settings.RemoveBanners.Hint"),
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+    restricted: true,
+    onChange: scheduleRefresh,
+  });
+
+  game.settings.register(MODULE_ID, SETTING_KEYS.bannerHeight, {
+    name: translationKey("Settings.BannerHeight.Name"),
+    hint: translationKey("Settings.BannerHeight.Hint"),
+    scope: "world",
+    config: true,
+    type: Number,
+    range: { min: 24, max: 100, step: 5 },
+    default: 70,
+    restricted: true,
+    onChange: scheduleRefresh,
+  });
+
+  game.settings.register(MODULE_ID, SETTING_KEYS.hideSource, {
+    name: translationKey("Settings.HideSource.Name"),
+    hint: translationKey("Settings.HideSource.Hint"),
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+    restricted: true,
+    onChange: scheduleRefresh,
+  });
+
+  game.settings.register(MODULE_ID, SETTING_KEYS.labelAlignment, {
+    name: translationKey("Settings.LabelAlignment.Name"),
+    hint: translationKey("Settings.LabelAlignment.Hint"),
+    scope: "world",
+    config: true,
+    type: String,
+    choices: {
+      start: translationKey("Settings.LabelAlignment.Choices.Start"),
+      center: translationKey("Settings.LabelAlignment.Choices.Center"),
+      end: translationKey("Settings.LabelAlignment.Choices.End"),
+    },
+    default: "center",
+    restricted: true,
+    onChange: scheduleRefresh,
+  });
+
+  game.settings.register(MODULE_ID, SETTING_KEYS.applyMinimalCss, {
+    name: translationKey("Settings.ApplyMinimalCss.Name"),
+    hint: translationKey("Settings.ApplyMinimalCss.Hint"),
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+    restricted: true,
+    onChange: scheduleRefresh,
+  });
+
+  game.settings.register(MODULE_ID, SETTING_KEYS.debug, {
+    name: translationKey("Settings.Debug.Name"),
+    hint: translationKey("Settings.Debug.Hint"),
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: false,
+    /**
+     * Update the client logger after a settings change.
+     * @param {boolean} debug
+     * @returns {void}
+     */
+    onChange: (debug) => configureLogging({ debug }),
+  });
+
+  Hooks.on("renderSettingsConfig", addIssueTrackerLink);
+}
+
+/**
+ * Apply the saved logging preference during setup.
+ * @returns {void}
+ */
+export function initializeSettings() {
+  // Stored settings become readable during setup, after registration in init.
+  configureLogging({ debug: game.settings.get(MODULE_ID, SETTING_KEYS.debug) });
+}
+
+/**
+ * Read this client's debug setting.
+ * @returns {boolean}
+ */
+export function getDebugEnabled() {
+  return game.settings.get(MODULE_ID, SETTING_KEYS.debug);
+}
+
+/**
+ * Persist the client's debug preference.
+ * @param {boolean} enabled
+ * @returns {Promise<boolean>}
+ */
+export async function setDebugEnabled(enabled) {
+  if (typeof enabled !== "boolean") throw new TypeError("The debug setting must be a boolean.");
+  return game.settings.set(MODULE_ID, SETTING_KEYS.debug, enabled);
 }

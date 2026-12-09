@@ -1,0 +1,76 @@
+{
+  "__MODULE_ID__": {
+    "Settings": {
+      "ReportIssue": "Report an issue",
+      "Configurations": {
+        "Name": "設定",
+        "Hint": "設定"
+      },
+      "RemoveBanners": {
+        "Name": "バナー画像を削除",
+        "Hint": "すべての辞典のバナー画像を削除（非表示に）します。"
+      },
+      "BannerHeight": {
+        "Name": "バナー高さ",
+        "Hint": "辞典項目の高さ。コンパクトビューには55pxを使用。Foundryのデフォルトは70px。「ミニマルCSSを適用」が有効な場合、この設定は無視されます。"
+      },
+      "HideSource": {
+        "Name": "辞典のソースを非表示",
+        "Hint": "左下の辞典ソースを非表示にします。"
+      },
+      "LabelAlignment": {
+        "Name": "ラベル位置",
+        "Hint": "辞典のラベルが配置される位置。「ミニマルCSSを適用」が有効な場合、この設定は無視されます。",
+        "Choices": {
+          "Start": "左揃え",
+          "Center": "中央揃え",
+          "End": "右揃え"
+        }
+      },
+      "ApplyMinimalCss": {
+        "Name": "ミニマルCSSを適用",
+        "Hint": "辞典ディレクトリにスタイルを適用し、要素をより小さくしながらも読みやすさを保ちます。"
+      },
+      "Debug": {
+        "Name": "デバッグを有効化",
+        "Label": "コンソールにデバッグメッセージをprintします。",
+        "Hint": " "
+      }
+    },
+    "Application": {
+      "Title": "Compendium Themer settings",
+      "Description": "Inspect the compendium theming configuration applied to this client.",
+      "DebugLabel": "Debug logging",
+      "Enabled": "Enabled",
+      "Disabled": "Disabled",
+      "EnableDebug": "Enable debug logging",
+      "DisableDebug": "Disable debug logging",
+      "Note": "Saved for this client.",
+      "ThemesLabel": "Registered module themes",
+      "ThemesEmpty": "No module theme is registered for this world.",
+      "ThemesCount": "{count} compendium packs themed."
+    },
+    "Warnings": {
+      "LibWrapperFallback": "This module is using its basic libWrapper fallback. Enable the libWrapper module to improve compatibility with other modules."
+    },
+    "Errors": {
+      "Operation": "{operation} failed. See the browser console for details."
+    },
+    "Menus": {
+      "Reset": {
+        "Name": "設定をデフォルトにリセット",
+        "Label": "設定をデフォルトにリセット",
+        "Hint": "すべての設定がアクティブなゲームシステムのデフォルト値にリセットされます。"
+      }
+    },
+    "Dialogs": {
+      "ResetSettings": {
+        "Title": "モジュール設定をリセット",
+        "Content": "すべてのモジュール設定を現在のシステムのデフォルト値にリセットしてもよろしいですか？<strong>この操作を元に戻すことはできません！</strong>",
+        "Confirm": "設定をリセット",
+        "Done": "The module settings were reset.",
+        "Cancel": "キャンセル"
+      }
+    }
+  }
+}

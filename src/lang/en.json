@@ -1,0 +1,76 @@
+{
+  "__MODULE_ID__": {
+    "Settings": {
+      "ReportIssue": "Report an issue",
+      "Configurations": {
+        "Name": "Configurations",
+        "Hint": "Configurations"
+      },
+      "RemoveBanners": {
+        "Name": "Remove Banner Images",
+        "Hint": "All compendium banner images will be removed."
+      },
+      "BannerHeight": {
+        "Name": "Banners Height",
+        "Hint": "Height of compendium items. Use 55px for compact view. Foundry default is: 70px. This setting is ignored if 'Apply Minimal CSS' is enabled."
+      },
+      "HideSource": {
+        "Name": "Hide Compendium Source",
+        "Hint": "Compendium source in the bottom left corner will be hidden."
+      },
+      "LabelAlignment": {
+        "Name": "Label Alignment",
+        "Hint": "The side to which compendium label will be aligned. This setting is ignored if 'Apply Minimal CSS' is enabled.",
+        "Choices": {
+          "Start": "Left",
+          "Center": "Center",
+          "End": "Right"
+        }
+      },
+      "ApplyMinimalCss": {
+        "Name": "Apply Minimal CSS",
+        "Hint": "Apply some style to the compendium directory for make the elements more small but still readable."
+      },
+      "Debug": {
+        "Name": "Enable debugging",
+        "Label": "Prints debug messages to the console",
+        "Hint": " "
+      }
+    },
+    "Application": {
+      "Title": "Compendium Themer settings",
+      "Description": "Inspect the compendium theming configuration applied to this client.",
+      "DebugLabel": "Debug logging",
+      "Enabled": "Enabled",
+      "Disabled": "Disabled",
+      "EnableDebug": "Enable debug logging",
+      "DisableDebug": "Disable debug logging",
+      "Note": "Saved for this client.",
+      "ThemesLabel": "Registered module themes",
+      "ThemesEmpty": "No module theme is registered for this world.",
+      "ThemesCount": "{count} compendium packs themed."
+    },
+    "Warnings": {
+      "LibWrapperFallback": "This module is using its basic libWrapper fallback. Enable the libWrapper module to improve compatibility with other modules."
+    },
+    "Errors": {
+      "Operation": "{operation} failed. See the browser console for details."
+    },
+    "Menus": {
+      "Reset": {
+        "Name": "Reset settings to default",
+        "Label": "Reset Settings To Default",
+        "Hint": "This will reset all of the settings of back to the active game system's default."
+      }
+    },
+    "Dialogs": {
+      "ResetSettings": {
+        "Title": "Reset Module Settings",
+        "Content": "Are you sure you want to reset all of the module settings to the current system's defaults? <strong>THIS CANNOT BE UNDONE!</strong>",
+        "Confirm": "Reset Module Settings",
+        "Done": "The module settings were reset.",
+        "Cancel": "Cancel"
+      }
+    }
+  }
+}

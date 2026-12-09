@@ -1,50 +1,239 @@
-import CONSTANTS from "./constants.js";
-import { error } from "./lib/lib.js";
+/**
+ * Expose the client API and track its initialization.
+ * @module
+ */
 
-const API = {
-    compendiumThemerContainer: {},
+/** @import { LifecycleStatus, ModuleStatus, SettingsView, Theme, ThemeMap } from "./types.js" */
 
-    /**
-     * Add or update a module integration
-     * @param {string} moduleId The module id to use as key
-     * @param {Object[]} options
-     * @param {string} options[].dataPack            The data pack reference e.g. `mmm.mmmm`
-     * @param {string} options[].colorText           The hex color to apply to the text e.g. `#ff5252`
-     * @param {string} options[].iconText            The font awesome icon class to apply to the title e.g. `fa-solid fa-skull-crossbones`
-     * @param {string} options[].bannerImage         The banner image to apply as background e.g.  `modules/XXX/assets/mmm/cover.webp`
-     * @param {string} options[].backgroundColorText The hex color to apply to the background text panel e.g. `#ece9df`
-     * @param {string} options[].fontFamilyText      The font family applied to the text e.g. `Impact,Charcoal,sans-serif`
-     * @returns {Promise<Void>}
-     */
-    async addModule(moduleId, options) {
-        if (!Array.isArray(options)) {
-            if (typeof options !== "object") {
-                throw error("addModule | options must be of type object", true);
-            }
-            options = [options];
-        }
-        if (!moduleId) {
-            throw error("addModule | moduleId must be passed", true);
-        }
-        const config = game.settings.get(CONSTANTS.MODULE_ID, "configurations");
-        config[moduleId] = options;
-        await game.settings.set(CONSTANTS.MODULE_ID, "configurations", config);
-        ui.sidebar?.render(false);
-    },
+import { getModuleVersion, MODULE_ID, MODULE_TITLE } from "./constants.js";
+import { refreshTheming } from "./features/compendium-theming/hooks.js";
+import {
+  addModuleTheme,
+  getThemes as readThemes,
+  removeModuleTheme,
+} from "./features/compendium-theming/theme-store.js";
+import { moduleSocket } from "./socket/module-socket.js";
 
-    /**
-     * Remove a module integration
-     * @param {string} moduleId The module id to use as key
-     */
-    async removeModule(moduleId) {
-        if (!moduleId) {
-            throw error("removeModule | moduleId must be passed", true);
-        }
-        const config = game.settings.get(CONSTANTS.MODULE_ID, "configurations");
-        delete config[moduleId];
-        await game.settings.set(CONSTANTS.MODULE_ID, "configurations", config);
-        ui.sidebar?.render(false);
-    },
-};
+/**
+ * Expose module readiness, configuration and the query service.
+ */
+export class ModuleApi {
+  #status = "initializing";
+  #error = null;
+  #whenReady;
+  #resolveReady;
+  #rejectReady;
+  #opening = null;
+  #openApplication;
+  #socket;
 
-export default API;
+  /**
+   * Create the lifecycle controller and its readiness promise.
+   * @param {{openApplication?: () => Promise<SettingsView>, socket?: typeof moduleSocket}} [options]
+   */
+  constructor({ openApplication = openModuleSettings, socket = moduleSocket } = {}) {
+    this.#openApplication = openApplication;
+    this.#socket = socket;
+    this.#whenReady = new Promise((resolve, reject) => {
+      this.#resolveReady = resolve;
+      this.#rejectReady = reject;
+    });
+    // Startup reports failures even when no external consumer is waiting yet.
+    void this.#whenReady.catch(() => {});
+  }
+
+  /**
+   * Foundry package identifier.
+   * @returns {string}
+   */
+  get id() {
+    return MODULE_ID;
+  }
+
+  /**
+   * Display title of the installed module.
+   * @returns {string}
+   */
+  get title() {
+    return MODULE_TITLE;
+  }
+
+  /**
+   * Installed manifest version.
+   * @returns {string}
+   */
+  get version() {
+    return getModuleVersion();
+  }
+
+  /**
+   * Whether initialization completed successfully.
+   * @returns {boolean}
+   */
+  get ready() {
+    return this.#status === "ready";
+  }
+
+  /**
+   * Current lifecycle state.
+   * @returns {LifecycleStatus}
+   */
+  get status() {
+    return this.#status;
+  }
+
+  /**
+   * Startup error recorded when initialization failed.
+   * @returns {Error | null}
+   */
+  get error() {
+    return this.#error;
+  }
+
+  /**
+   * Wait for this API instance, or reject with its startup error.
+   * @returns {Promise<this>}
+   */
+  get whenReady() {
+    return this.#whenReady;
+  }
+
+  /**
+   * The shared native Foundry query service.
+   * @returns {typeof moduleSocket}
+   */
+  get socket() {
+    return this.#socket;
+  }
+
+  /**
+   * Read serializable diagnostics for this client.
+   * @returns {ModuleStatus}
+   */
+  getStatus() {
+    return {
+      id: this.id,
+      title: this.title,
+      version: this.version,
+      ready: this.ready,
+      status: this.status,
+      socketActive: this.#socket?.active ?? false,
+      socketProvider: this.#socket?.active ? this.#socket.provider : null,
+    };
+  }
+
+  /**
+   * Render the client settings window, sharing any pending render.
+   * @returns {Promise<SettingsView>}
+   */
+  async open() {
+    await this.#whenReady;
+    this.#opening ??= Promise.resolve().then(this.#openApplication);
+    const operation = this.#opening;
+    try {
+      return await operation;
+    } finally {
+      if (this.#opening === operation) this.#opening = null;
+    }
+  }
+
+  /**
+   * Render the client settings window, sharing any pending render.
+   * @returns {Promise<SettingsView>}
+   */
+  openSettings() {
+    return this.open();
+  }
+
+  /**
+   * Read the compendium themes registered for this world.
+   * @returns {ThemeMap}
+   */
+  getThemes() {
+    return readThemes();
+  }
+
+  /**
+   * Add or replace the compendium themes owned by another module.
+   * @param {string} moduleId - Key used to group the themes.
+   * @param {Theme | Theme[]} options - Theme definitions to store.
+   * @returns {Promise<ThemeMap>}
+   */
+  async addModule(moduleId, options) {
+    const themes = await addModuleTheme(moduleId, options);
+    refreshTheming();
+    return themes;
+  }
+
+  /**
+   * Remove the compendium themes owned by another module.
+   * @param {string} moduleId - Key used to group the themes.
+   * @returns {Promise<ThemeMap>}
+   */
+  async removeModule(moduleId) {
+    const themes = await removeModuleTheme(moduleId);
+    refreshTheming();
+    return themes;
+  }
+
+  /**
+   * Re-apply the stored themes to the rendered interface.
+   * @returns {void}
+   */
+  refresh() {
+    refreshTheming();
+  }
+
+  /**
+   * Resolve the readiness promise after initialization completes.
+   * @internal
+   * @returns {void}
+   */
+  _markReady() {
+    if (this.#status !== "initializing") return;
+    this.#status = "ready";
+    this.#resolveReady(this);
+  }
+
+  /**
+   * Reject readiness and retain the startup failure.
+   * @internal
+   * @param {unknown} error
+   * @returns {void}
+   */
+  _failInitialization(error) {
+    if (this.#status !== "initializing") return;
+    this.#error = error instanceof Error ? error : new Error(String(error));
+    this.#status = "failed";
+    this.#rejectReady(this.#error);
+  }
+}
+
+let settingsApplication;
+
+/**
+ * Create or reuse the module settings application.
+ * @returns {Promise<SettingsView>}
+ */
+async function openModuleSettings() {
+  if (!settingsApplication) {
+    const { ModuleSettingsApplication } = await import("./applications/module-settings.js");
+    settingsApplication = new ModuleSettingsApplication();
+  }
+  await settingsApplication.render({ force: true });
+  return settingsApplication;
+}
+
+/** Shared API registered on the installed Foundry module. */
+export const moduleApi = new ModuleApi();
+/**
+ * Complete the shared API's startup.
+ * @returns {void}
+ */
+export const markModuleReady = () => moduleApi._markReady();
+/**
+ * Record a failure in the shared API.
+ * @param {unknown} error
+ * @returns {void}
+ */
+export const failModuleInitialization = (error) => moduleApi._failInitialization(error);

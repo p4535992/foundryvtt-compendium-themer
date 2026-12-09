@@ -1,0 +1,148 @@
+.#{$module-id} {
+    .module-settings {
+        display: grid;
+        gap: 1rem;
+        padding: 1.25rem;
+    }
+
+    .module-settings__header {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+
+        h2 {
+            margin: 0;
+            border: 0;
+        }
+    }
+
+    .module-settings__icon {
+        flex: 0 0 auto;
+        border: 0;
+    }
+
+    .module-settings__eyebrow {
+        margin: 0 0 0.3rem;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        opacity: 0.7;
+    }
+
+    .module-settings__description {
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .module-settings__setting {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        border: 1px solid var(--color-border-light-primary, #8a789b);
+        border-radius: 0.4rem;
+        padding: 0.8rem;
+    }
+
+    .module-settings__footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        font-size: 0.75rem;
+        opacity: 0.7;
+    }
+
+    .module-settings__themes {
+        display: grid;
+        gap: 0.4rem;
+
+        h3 {
+            margin: 0;
+            border: 0;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 1.2rem;
+        }
+    }
+}
+
+// Compendium directory theming. The marker classes are added at runtime to the
+// rendered directory container, so these rules stay outside the window scope.
+// Class names derive from the injected module id so a rename stays consistent.
+.#{$module-id}-hide-source .compendium-footer {
+    display: none !important;
+}
+
+.#{$module-id}-hide-banners .compendium-banner {
+    display: none !important;
+}
+
+.#{$module-id}-minimal {
+    .directory-item.compendium {
+        position: relative;
+        flex-direction: row;
+        align-items: center;
+        height: unset !important;
+        line-height: 24px;
+    }
+
+    .directory-item.compendium .compendium-name {
+        display: flex;
+        max-width: 70%;
+        margin-right: 0;
+        margin-left: 1px;
+        padding-top: 0;
+        text-align: left;
+        white-space: normal;
+    }
+
+    .directory-item.compendium .compendium-name > i {
+        align-self: center;
+    }
+
+    .directory-item.compendium .compendium-name a {
+        margin-top: 1px;
+        margin-bottom: 1px;
+        padding-top: 1px;
+        padding-bottom: 1px;
+    }
+
+    .directory-item.compendium .compendium-footer {
+        position: relative;
+        top: unset;
+        left: unset;
+        display: flex;
+        justify-content: right;
+        width: unset;
+        height: unset;
+        margin-right: 1rem;
+        text-align: right;
+    }
+
+    .directory-item.compendium .compendium-footer .source {
+        max-width: 70px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .directory-item.compendium .status-icons {
+        right: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 3px 3px 3px 0;
+        font-size: 50%;
+    }
+
+    .directory-item.compendium.locked::before {
+        height: 100%;
+    }
+
+    li.folder > .folder-header {
+        padding: 0 6px;
+    }
+}
