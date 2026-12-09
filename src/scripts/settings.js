@@ -207,7 +207,7 @@ export function registerSettings() {
     scope: "world",
     config: true,
     type: Boolean,
-    default: false,
+    default: true,
     restricted: true,
     onChange: scheduleThemeReload,
   });

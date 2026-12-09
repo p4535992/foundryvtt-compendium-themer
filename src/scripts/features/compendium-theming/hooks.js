@@ -41,7 +41,7 @@ export function readThemeOptions() {
     hideSource: Boolean(read("hideSource", false)),
     removeBanners: Boolean(read("removeBanners", false)),
     applyMinimalCss: Boolean(read("applyMinimalCss", false)),
-    autoTheme: Boolean(read("autoTheme", false)),
+    autoTheme: Boolean(read("autoTheme", true)),
   };
 }
 

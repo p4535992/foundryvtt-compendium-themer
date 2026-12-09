@@ -33,7 +33,7 @@
       },
       "AutoTheme": {
         "Name": "Automatic colors and icons",
-        "Hint": "Packs without a registered theme get a label color and an icon derived from their name: spells, monsters, items, tables and journals use their own color, and every other pack gets a stable color from its id. Registered themes always win."
+        "Hint": "Enabled by default: packs without a registered theme get a label color and an icon derived from their name, so spells, monsters, items, tables and journals use their own color and every other pack gets a stable color from its id. A registered theme always wins. Disable it to restore the core directory."
       },
       "Debug": {
         "Name": "Enable debugging",

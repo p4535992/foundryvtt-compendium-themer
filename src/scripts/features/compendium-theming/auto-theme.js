@@ -1,8 +1,9 @@
 /**
  * Derive a compendium theme from the name of a pack.
  *
- * The derived themes are opt-in: they apply only while the `autoTheme` world
- * setting is enabled, and they never replace a theme registered by a module.
+ * The derived themes are enabled by default and can be disabled with the
+ * `autoTheme` world setting. They never replace a theme registered by a module:
+ * a registered theme always wins for its pack.
  * @module
  */
 
@@ -151,7 +152,7 @@ export function collectAutoThemes(explicit = {}, packs = globalThis.game?.packs)
  * @param {Map<string, object>} [packs]
  * @returns {ThemeMap}
  */
-export function withAutoThemes(themes, { autoTheme = false } = {}, packs = globalThis.game?.packs) {
+export function withAutoThemes(themes, { autoTheme = true } = {}, packs = globalThis.game?.packs) {
   if (!autoTheme) return themes;
   const derived = collectAutoThemes(themes, packs);
   if (!derived.length) return themes;

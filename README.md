@@ -24,19 +24,19 @@ The module targets **Foundry VTT 14** and keeps working on **Foundry VTT 13** th
 
 The screenshots below come from a Foundry VTT 14.371 session with the **dnd5e** system.
 
-|            Core directory             |           Themed directory           |
+|            Core directory             |          Registered themes           |
 | :-----------------------------------: | :----------------------------------: |
 |  ![](./wiki/v14-directory-core.png)   | ![](./wiki/v14-directory-themes.png) |
-|          **Compact layout**           |    **Automatic colors and icons**    |
+|          **Compact layout**           |    **Default automatic theming**     |
 | ![](./wiki/v14-directory-compact.png) |  ![](./wiki/v14-directory-auto.png)  |
 
-The second row shows the `applyMinimalCss` setting and the opt-in `autoTheme` setting, which derives a label color and an icon from the pack name without any registered theme.
+The automatic theme is enabled by default: it derives a label color and an icon from the pack name. The first three screenshots disable it to show the core directory, the themes registered through the public API and the `applyMinimalCss` layout.
 
 ## Features
 
 - Per-pack banner images, label colors, Font Awesome icons, label backgrounds and font families, applied to the directory entry and to the opened pack window.
 - World settings for banner height, label alignment, source visibility, banner removal and a compact one-line layout.
-- An opt-in automatic theme that derives a label color and an icon from the pack name: spells, monsters, items, tables and journals get their own color, every other pack gets a stable color from its id, and a registered theme always wins.
+- An automatic theme, enabled by default, that derives a label color and an icon from the pack name: spells, monsters, items, tables and journals get their own color, every other pack gets a stable color from its id, and a registered theme always wins. Disabling it restores the core directory.
 - Built-in themes for the supported modules listed below.
 - A public API that registers, replaces or removes the themes of another module and rebuilds the directory.
 - A settings window that lists the registered themes and the client debug setting.

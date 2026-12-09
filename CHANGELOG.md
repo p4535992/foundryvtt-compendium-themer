@@ -10,7 +10,7 @@ All notable changes to this module are documented in this file. Group entries un
 - A public `refresh()` method that re-applies the stored themes to the rendered interface.
 - The settings window now lists the registered themes and the number of themed packs.
 - The manifest declares `flags.hotReload` for `styles`, `templates` and `lang`, so a Foundry development server reloads those assets.
-- An opt-in `autoTheme` world setting that derives a label color and a Font Awesome icon from the pack name: spells, monsters, items, tables and journals get their own color, every other pack gets a stable color from its id, and a registered theme always wins.
+- An `autoTheme` world setting, enabled by default, that derives a label color and a Font Awesome icon from the pack name: spells, monsters, items, tables and journals get their own color, every other pack gets a stable color from its id, and a registered theme always wins. Disabling it restores the core directory on every client.
 
 ### Changed
 

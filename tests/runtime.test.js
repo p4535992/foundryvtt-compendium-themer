@@ -495,6 +495,9 @@ test("automatic themes skip the packs that already have a theme", () => {
   assert.equal(enabled.acme, explicit.acme);
   assert.equal(enabled[AUTO_THEME_GROUP].length, 2);
 
+  const byDefault = withAutoThemes(explicit, {}, packs);
+  assert.deepEqual(byDefault[AUTO_THEME_GROUP], enabled[AUTO_THEME_GROUP]);
+
   const empty = {};
   assert.equal(withAutoThemes(empty, { autoTheme: true }, new Map()), empty);
 });

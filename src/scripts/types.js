@@ -185,7 +185,7 @@
  * @property {boolean} hideSource - Whether the pack source footer is hidden.
  * @property {boolean} removeBanners - Whether pack banner images are hidden.
  * @property {boolean} applyMinimalCss - Whether the compact directory layout is enabled.
- * @property {boolean} autoTheme - Whether packs without an explicit theme derive one from their name.
+ * @property {boolean} autoTheme - Whether packs without an explicit theme derive one from their name (default true).
  */
 
 /**
