@@ -6,7 +6,7 @@
 /** @import { LifecycleStatus, ModuleStatus, SettingsView, Theme, ThemeMap } from "./types.js" */
 
 import { getModuleVersion, MODULE_ID, MODULE_TITLE } from "./constants.js";
-import { refreshTheming, rerenderCompendiumDirectory } from "./features/compendium-theming/hooks.js";
+import { refreshOpenPackWindows, refreshTheming, resolveTheme } from "./features/compendium-theming/hooks.js";
 import {
   addModuleTheme,
   getThemes as readThemes,
@@ -154,6 +154,19 @@ export class ModuleApi {
   }
 
   /**
+   * Resolve the theme applied to one pack.
+   *
+   * A registered theme always wins; when no module registered the pack, the
+   * name-derived automatic theme is returned while the `autoTheme` setting is
+   * enabled.
+   * @param {string} packId - Pack reference such as `dnd5e.items`.
+   * @returns {Theme | null}
+   */
+  getTheme(packId) {
+    return resolveTheme(packId);
+  }
+
+  /**
    * Add or replace the compendium themes owned by another module.
    * @param {string} moduleId - Key used to group the themes.
    * @param {Theme | Theme[]} options - Theme definitions to store.
@@ -161,8 +174,7 @@ export class ModuleApi {
    */
   async addModule(moduleId, options) {
     const themes = await addModuleTheme(moduleId, options);
-    refreshTheming();
-    rerenderCompendiumDirectory();
+    this.#applyThemes(themes);
     return themes;
   }
 
@@ -173,8 +185,7 @@ export class ModuleApi {
    */
   async removeModule(moduleId) {
     const themes = await removeModuleTheme(moduleId);
-    refreshTheming();
-    rerenderCompendiumDirectory();
+    this.#applyThemes(themes);
     return themes;
   }
 
@@ -184,6 +195,18 @@ export class ModuleApi {
    */
   refresh() {
     refreshTheming();
+    refreshOpenPackWindows();
+  }
+
+  /**
+   * Repaint the interface and announce the new theme set.
+   * @internal
+   * @param {ThemeMap} themes
+   * @returns {void}
+   */
+  #applyThemes(themes) {
+    this.refresh();
+    globalThis.Hooks?.callAll?.(`${MODULE_ID}.themesChanged`, themes);
   }
 
   /**

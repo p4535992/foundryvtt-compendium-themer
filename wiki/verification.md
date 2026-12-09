@@ -42,6 +42,20 @@ The player opened and closed the settings window, received the correct module st
 
 Repeat the [runtime smoke tests](runtime.md) and [adapter checks](socketlib-migration.md#runtime-validation) after changing the template in a derived module. The runtime result above covers the named scenarios on build 14.371.
 
+## Compendium theming on Foundry 14.371
+
+On 2026-12-09, the production build was validated in the licensed Foundry 14.371 laboratory world running D&D5e 6.1.2, with separate Gamemaster and PLAYER browser sessions. `npm run check` passed first: 152 behavioral tests, the TypeScript declaration consumer, TypeDoc, and 29 verified distribution files.
+
+The seven laboratory scenarios then passed in one run, in about 76 seconds, with `status: passed` and no page errors:
+
+- The automatic theme is registered with a `true` default, a world scope, `config: true` and GM restriction; disabling it restores the core directory and enabling it derives a color and an icon from the pack name.
+- A theme registered through the public API wins over the derived one, the derived color is stable across `refresh()`, and the setting is restored to its previous value.
+- A registered theme restyles the directory entry and the pack window header; changing it and then removing it repaints the captured entry and the still-open window without replacing the DOM node, and the entry returns to its previous color, banner and icon.
+- `getTheme` resolves the registered theme, returns `null` for an unknown pack and for an invalid reference, and stops resolving a removed theme; `compendium-themer.themesChanged` announces both the addition and the removal.
+- The layout settings, the settings window and the reset menu behave as documented, and a PLAYER client follows a world theme change without a manual re-render.
+
+These results cover the named scenarios on that build. They do not certify other Foundry builds, other systems, or the optional modules named by the built-in themes.
+
 ## Maintaining the verification record
 
 Keep release-specific test results separate from compatibility claims. Adding a dependency, integration, compendium, or permission-sensitive feature may require additional focused checks. Record the exact Foundry build and client roles used when completing runtime validation.

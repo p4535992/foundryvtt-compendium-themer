@@ -7,12 +7,10 @@
 
 import { MODULE_ID, MODULE_PATH } from "../../constants.js";
 import { logger } from "../../logger.js";
+import { isPackId } from "./pack-id.js";
 
 /** World-scoped setting that stores themes added at runtime. */
 export const THEME_SETTING_KEY = "configurations";
-
-/** Pack references accepted by the runtime selectors, such as `mmm.mmmm`. */
-const PACK_PATTERN = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/u;
 
 /** Theme fields copied from a caller definition. */
 const THEME_FIELDS = ["dataPack", "colorText", "iconText", "bannerImage", "backgroundColorText", "fontFamilyText"];
@@ -110,7 +108,7 @@ export function normalizeTheme(entry) {
     if (typeof value !== "string") return null;
     theme[field] = value;
   }
-  if (typeof theme.dataPack !== "string" || !PACK_PATTERN.test(theme.dataPack)) return null;
+  if (!isPackId(theme.dataPack)) return null;
   return theme;
 }
 

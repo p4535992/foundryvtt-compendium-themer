@@ -22,6 +22,7 @@ import {
   colorForPack,
   withAutoThemes,
 } from "../src/scripts/features/compendium-theming/auto-theme.js";
+import { indexThemes } from "../src/scripts/features/compendium-theming/dom.js";
 
 function createApiController(openApplication) {
   const api = new ModuleApi({ openApplication, socket: null });
@@ -500,4 +501,107 @@ test("automatic themes skip the packs that already have a theme", () => {
 
   const empty = {};
   assert.equal(withAutoThemes(empty, { autoTheme: true }, new Map()), empty);
+});
+
+/**
+ * Compute the WCAG relative luminance of a `#rrggbb` color.
+ * @param {string} color
+ * @returns {number}
+ */
+function relativeLuminance(color) {
+  const [red, green, blue] = [1, 3, 5]
+    .map((offset) => Number.parseInt(color.slice(offset, offset + 2), 16) / 255)
+    .map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+test("the automatic name rules only match whole words", () => {
+  const cases = [
+    ["Spells (SRD)", "Item", "fa-solid fa-wand-sparkles"],
+    ["Incantesimi (SRD)", "Item", "fa-solid fa-wand-sparkles"],
+    ["Magie (SRD)", "Item", "fa-solid fa-wand-sparkles"],
+    ["Monsters (SRD)", "Actor", "fa-solid fa-dragon"],
+    ["Mostri (SRD)", "Actor", "fa-solid fa-dragon"],
+    ["Class & Subclass Features (SRD)", "Item", "fa-solid fa-star"],
+    ["Talenti (SRD)", "Item", "fa-solid fa-star"],
+    ["Subclasses (SRD)", "Item", "fa-solid fa-sitemap"],
+    ["Sottoclassi (SRD)", "Item", "fa-solid fa-sitemap"],
+    ["Classes (SRD)", "Item", "fa-solid fa-hat-wizard"],
+    ["Classi (SRD)", "Item", "fa-solid fa-hat-wizard"],
+    ["Races (SRD)", "Item", "fa-solid fa-dna"],
+    ["Specie (SRD)", "Item", "fa-solid fa-dna"],
+    ["Backgrounds (SRD)", "Item", "fa-solid fa-scroll"],
+    ["Items (SRD)", "Item", "fa-solid fa-suitcase"],
+    ["Armi (SRD)", "Item", "fa-solid fa-suitcase"],
+    ["Tabelle (SRD)", "RollTable", "fa-solid fa-table-list"],
+    ["Regole (SRD)", "JournalEntry", "fa-solid fa-book"],
+    ["Effetti (SRD)", "Item", "fa-solid fa-bolt"],
+    ["Macros (SRD)", "Macro", "fa-solid fa-code"],
+    ["Playlists (SRD)", "Playlist", "fa-solid fa-music"],
+    ["Scene (SRD)", "Scene", "fa-solid fa-map"],
+    ["Veicoli (SRD)", "Actor", "fa-solid fa-horse"],
+    ["Monete (SRD)", "Item", "fa-solid fa-coins"],
+  ];
+  cases.forEach(([label, type, icon], index) => {
+    const theme = autoThemeFor({ id: `acme.pack${index}`, label, type });
+    assert.equal(theme.iconText, icon, `${label} should use ${icon}`);
+  });
+
+  // A stem inside a longer word is not a rule.
+  const feathers = autoThemeFor({ id: "acme.feathers", label: "Feather Tokens", type: "Item" });
+  assert.notEqual(feathers.iconText, "fa-solid fa-star");
+  assert.equal(
+    autoThemeFor({ id: "acme.spelljammer", label: "Spelljammer Items", type: "Item" }).iconText,
+    "fa-solid fa-suitcase",
+  );
+});
+
+test("the automatic palette keeps a readable relative luminance", () => {
+  const labels = [
+    ["Spells (SRD)", "Item"],
+    ["Monsters (SRD)", "Actor"],
+    ["Features (SRD)", "Item"],
+    ["Subclasses (SRD)", "Item"],
+    ["Classes (SRD)", "Item"],
+    ["Races (SRD)", "Item"],
+    ["Backgrounds (SRD)", "Item"],
+    ["Items (SRD)", "Item"],
+    ["Tables (SRD)", "RollTable"],
+    ["Rules (SRD)", "JournalEntry"],
+    ["Effects (SRD)", "Item"],
+    ["Macros (SRD)", "Macro"],
+    ["Playlists (SRD)", "Playlist"],
+    ["Scenes (SRD)", "Scene"],
+    ["Vehicles (SRD)", "Actor"],
+    ["Currency (SRD)", "Item"],
+  ];
+  const colors = new Set(AUTO_COLORS);
+  labels.forEach(([label, type], index) => {
+    colors.add(autoThemeFor({ id: `acme.pack${index}`, label, type }).colorText);
+  });
+
+  // The three colors used only by a name rule must be covered as well.
+  for (const color of ["#ffe6b3", "#e3bf74", "#ff8a5c"]) assert.ok(colors.has(color), `${color} is missing`);
+  for (const color of colors) {
+    assert.match(color, /^#[0-9a-f]{6}$/u);
+    assert.ok(relativeLuminance(color) >= 0.4, `${color} is too dark for the pack label`);
+  }
+});
+
+test("the theme index resolves one theme per pack and keeps the last definition", () => {
+  const index = indexThemes({
+    base: [{ dataPack: "acme.items", colorText: "#111111" }],
+    override: [
+      { dataPack: "acme.items", colorText: "#222222" },
+      { dataPack: "not a pack", colorText: "#333333" },
+      null,
+      "ignored",
+    ],
+    broken: "not an array",
+  });
+
+  assert.equal(index.size, 1);
+  assert.equal(index.get("acme.items").colorText, "#222222");
+  assert.equal(index.get("not a pack"), undefined);
+  assert.equal(indexThemes().size, 0);
 });

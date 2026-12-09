@@ -8,7 +8,8 @@
 import { MODULE_ID } from "../../constants.js";
 import { logger, reportError } from "../../logger.js";
 import { withAutoThemes } from "./auto-theme.js";
-import { applyPackHeader, applyThemes } from "./dom.js";
+import { applyPackHeader, applyThemes, indexThemes, resetTheming } from "./dom.js";
+import { isPackId } from "./pack-id.js";
 import { getThemes } from "./theme-store.js";
 
 let registered = false;
@@ -82,36 +83,44 @@ export function refreshPackTheming(application, element) {
   const packId = application?.collection?.metadata?.id;
   if (!packId || !element) return;
   try {
-    const themes = withAutoThemes(getThemes(), readThemeOptions());
-    for (const entries of Object.values(themes)) {
-      if (!Array.isArray(entries)) continue;
-      for (const theme of entries) {
-        if (theme.dataPack === packId) applyPackHeader(element, theme);
-      }
-    }
+    // Restore the core header first, so a removed theme stops applying to a
+    // window that is already open.
+    resetTheming(element);
+    const theme = resolveTheme(packId);
+    if (theme) applyPackHeader(element, theme);
   } catch (error) {
     reportError("Applying the compendium pack theme", error, { notify: false });
   }
 }
 
 /**
- * Re-render the compendium directory so the current themes are applied to a
- * clean DOM.
- *
- * Applying a theme only adds classes and inline styles, so a directory that is
- * already rendered keeps the previous look until the core renders it again.
- * @returns {void}
+ * Resolve the theme applied to one pack, including the derived automatic theme.
+ * @param {string} packId - Pack reference such as `dnd5e.items`.
+ * @returns {import("../../types.js").Theme | null}
  */
-export function rerenderCompendiumDirectory() {
-  const directory = globalThis.ui?.compendium;
-  if (!directory?.rendered) return;
-  Promise.resolve(directory.render({ force: true })).catch((error) => {
-    reportError("Re-rendering the compendium directory", error, { notify: false });
-  });
+export function resolveTheme(packId) {
+  if (!isPackId(packId)) return null;
+  const options = readThemeOptions();
+  return indexThemes(withAutoThemes(getThemes(), options)).get(packId) ?? null;
 }
 
 /**
- * Rebuild the directory once after a burst of stored theme changes.
+ * Re-apply the current theme to every pack window that is already open.
+ *
+ * A pack window does not carry the pack reference in the DOM, so it is not
+ * reached by a document-wide pass: the rendered applications are visited here.
+ * @returns {void}
+ */
+export function refreshOpenPackWindows() {
+  for (const pack of globalThis.game?.packs?.values?.() ?? []) {
+    for (const app of pack?.apps ?? []) {
+      if (app?.rendered && app.element) refreshPackTheming(app, app.element);
+    }
+  }
+}
+
+/**
+ * Re-apply the stored themes after a burst of stored theme changes.
  *
  * The world setting is synchronized by the core, so this also restores the core
  * look on every other client when a theme is removed.
@@ -120,8 +129,8 @@ export function rerenderCompendiumDirectory() {
 export function scheduleThemeReload() {
   clearTimeout(pendingReload);
   pendingReload = setTimeout(() => {
-    rerenderCompendiumDirectory();
     refreshTheming();
+    refreshOpenPackWindows();
   }, 50);
 }
 

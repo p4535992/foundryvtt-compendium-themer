@@ -1,12 +1,16 @@
 /**
  * Apply the compendium themes to the rendered directory and pack windows.
+ *
+ * Every write is recorded before it happens, so `resetTheming` restores the core
+ * appearance without re-rendering the directory: the scroll position, the
+ * focused element and the expanded folders survive a theme change.
  * @module
  */
 
 /** @import { Theme, ThemeMap, ThemeOptions } from "../../types.js" */
 
 import { MODULE_ID } from "../../constants.js";
-import { logger } from "../../logger.js";
+import { isPackId } from "./pack-id.js";
 
 /** Class toggled on a directory root to enable the compact layout. */
 export const MINIMAL_CLASS = `${MODULE_ID}-minimal`;
@@ -14,6 +18,11 @@ export const MINIMAL_CLASS = `${MODULE_ID}-minimal`;
 export const HIDE_SOURCE_CLASS = `${MODULE_ID}-hide-source`;
 /** Class toggled on a directory root to hide the pack banner images. */
 export const HIDE_BANNERS_CLASS = `${MODULE_ID}-hide-banners`;
+/** Attribute that marks an element written by this module. */
+export const THEMED_ATTRIBUTE = `data-${MODULE_ID}-themed`;
+
+/** Selector matching the elements written by this module. */
+const THEMED_SELECTOR = `[${THEMED_ATTRIBUTE}]`;
 
 /**
  * Containers that may hold the compendium directory, newest markup first.
@@ -27,9 +36,6 @@ const DIRECTORY_ROOTS = [
   '[data-application-part="directory"]',
 ];
 
-/** Pack references accepted by the runtime selectors, such as `mmm.mmmm`. */
-const PACK_PATTERN = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/u;
-
 /** Label alignments accepted by the `labelAlignment` setting. */
 const ALIGNMENTS = new Set(["start", "center", "end"]);
 
@@ -40,7 +46,11 @@ export const DEFAULT_OPTIONS = Object.freeze({
   hideSource: false,
   removeBanners: false,
   applyMinimalCss: false,
+  autoTheme: true,
 });
+
+/** Original values recorded for every element written by this module. */
+const SNAPSHOTS = new WeakMap();
 
 /**
  * Read every element matching a selector, tolerating a missing API.
@@ -67,6 +77,94 @@ export function findDirectoryRoots(root) {
 }
 
 /**
+ * Record the values of one element before this module overwrites them.
+ * @param {Element} element
+ * @returns {{styles: Map<string, string>, attributes: Map<string, string | null>}}
+ */
+function snapshot(element) {
+  let record = SNAPSHOTS.get(element);
+  if (!record) {
+    record = { styles: new Map(), attributes: new Map() };
+    SNAPSHOTS.set(element, record);
+  }
+  return record;
+}
+
+/**
+ * Mark an element so a later reset can find it again.
+ * @param {Element} element
+ * @returns {void}
+ */
+function mark(element) {
+  if (!element.hasAttribute?.(THEMED_ATTRIBUTE)) element.setAttribute?.(THEMED_ATTRIBUTE, "");
+}
+
+/**
+ * Write one inline style property, recording its original value once.
+ * @param {HTMLElement} element
+ * @param {string} property
+ * @param {string} value
+ * @returns {void}
+ */
+function setStyle(element, property, value) {
+  const record = snapshot(element);
+  if (!record.styles.has(property)) record.styles.set(property, element.style.getPropertyValue(property) ?? "");
+  element.style.setProperty(property, value);
+  mark(element);
+}
+
+/**
+ * Write one attribute, recording its original value once.
+ * @param {Element} element
+ * @param {string} name
+ * @param {string} value
+ * @returns {void}
+ */
+function setAttribute(element, name, value) {
+  const record = snapshot(element);
+  if (!record.attributes.has(name)) record.attributes.set(name, element.getAttribute(name));
+  element.setAttribute(name, value);
+  mark(element);
+}
+
+/**
+ * Restore one element to the values it had before this module wrote it.
+ * @param {Element} element
+ * @returns {void}
+ */
+function restoreElement(element) {
+  const record = SNAPSHOTS.get(element);
+  if (record) {
+    for (const [property, value] of record.styles) {
+      if (value) element.style.setProperty(property, value);
+      else element.style.removeProperty(property);
+    }
+    for (const [name, value] of record.attributes) {
+      if (value === null) element.removeAttribute(name);
+      else element.setAttribute(name, value);
+    }
+    SNAPSHOTS.delete(element);
+  }
+  element.removeAttribute?.(THEMED_ATTRIBUTE);
+}
+
+/**
+ * Restore the core appearance of every element written under a root.
+ * @param {ParentNode} [root]
+ * @returns {void}
+ */
+export function resetTheming(root = globalThis.document) {
+  if (!root) return;
+  const elements = [];
+  if (root instanceof Element && root.matches(THEMED_SELECTOR)) elements.push(root);
+  elements.push(...queryAll(root, THEMED_SELECTOR));
+  for (const element of elements) restoreElement(element);
+  for (const directory of findDirectoryRoots(root)) {
+    for (const name of [MINIMAL_CLASS, HIDE_SOURCE_CLASS, HIDE_BANNERS_CLASS]) directory.classList.remove(name);
+  }
+}
+
+/**
  * Add or remove a marker class.
  * @param {Element} element
  * @param {string} name
@@ -78,18 +176,31 @@ function toggleClass(element, name, enabled) {
 }
 
 /**
+ * Index the themes by pack reference, keeping the last definition of a pack.
+ * @param {ThemeMap} [themes]
+ * @returns {Map<string, Theme>}
+ */
+export function indexThemes(themes = {}) {
+  const index = new Map();
+  for (const entries of Object.values(themes)) {
+    if (!Array.isArray(entries)) continue;
+    for (const theme of entries) {
+      if (isPackId(theme?.dataPack)) index.set(theme.dataPack, theme);
+    }
+  }
+  return index;
+}
+
+/**
  * Apply the color, background and font preferences to one label element.
  * @param {HTMLElement} element
  * @param {Theme} theme
  * @returns {void}
  */
 function applyLabelStyle(element, theme) {
-  if (theme.colorText) element.style.color = theme.colorText;
-  if (theme.backgroundColorText) {
-    element.style.background = theme.backgroundColorText;
-    element.style.opacity = "0.7";
-  }
-  if (theme.fontFamilyText) element.style.fontFamily = theme.fontFamilyText;
+  if (theme.colorText) setStyle(element, "color", theme.colorText);
+  if (theme.backgroundColorText) setStyle(element, "background", theme.backgroundColorText);
+  if (theme.fontFamilyText) setStyle(element, "font-family", theme.fontFamilyText);
 }
 
 /**
@@ -105,7 +216,7 @@ function applyIcon(icon, theme) {
   if (!(icon instanceof Element)) return;
   const classes = theme.iconText?.trim();
   if (!classes) return;
-  icon.setAttribute("class", classes);
+  setAttribute(icon, "class", classes);
 }
 
 /**
@@ -119,8 +230,8 @@ function applyIcon(icon, theme) {
  */
 function applyBannerImage(banner, image) {
   if (!(banner instanceof HTMLElement) || !image) return;
-  if ("src" in banner) banner.src = image;
-  else banner.dataset.src = image;
+  if ("src" in banner) setAttribute(banner, "src", image);
+  else setAttribute(banner, "data-src", image);
 }
 
 /**
@@ -137,31 +248,14 @@ function applyLabelAlignment(entry, alignment) {
   const value = ALIGNMENTS.has(alignment) ? alignment : "center";
   const label = entry.querySelector(".compendium-name");
   if (!(label instanceof HTMLElement)) {
-    entry.style.alignItems = value;
+    setStyle(entry, "align-items", value);
     return;
   }
-  label.style.justifyContent = value;
+  setStyle(label, "justify-content", value);
   const text = label.querySelector("strong");
   if (text instanceof HTMLElement) {
-    text.style.textAlign = value === "start" ? "left" : value === "end" ? "right" : "center";
+    setStyle(text, "text-align", value === "start" ? "left" : value === "end" ? "right" : "center");
   }
-}
-
-/**
- * Resolve the pack containers for one theme inside a root.
- * @param {ParentNode} root
- * @param {string} dataPack
- * @returns {Element[]}
- */
-function findPackContainers(root, dataPack) {
-  if (typeof dataPack !== "string" || !PACK_PATTERN.test(dataPack)) {
-    logger.debug("Skipping a compendium theme with an invalid dataPack.", dataPack);
-    return [];
-  }
-  const selector = `[data-pack="${dataPack}"]`;
-  const containers = queryAll(root, selector);
-  if (root instanceof Element && root.matches(selector)) containers.unshift(root);
-  return containers;
 }
 
 /**
@@ -197,10 +291,10 @@ export function applyPackHeader(container, theme) {
     // The core renders the pack banner as an image when the pack declares one,
     // so the theme image replaces it; the background covers packs without one.
     applyBannerImage(banner.querySelector("img"), theme.bannerImage);
-    banner.style.backgroundImage = `url('${theme.bannerImage}')`;
-    banner.style.backgroundRepeat = "no-repeat";
-    banner.style.backgroundPosition = "center";
-    banner.style.backgroundSize = "cover";
+    setStyle(banner, "background-image", `url('${theme.bannerImage}')`);
+    setStyle(banner, "background-repeat", "no-repeat");
+    setStyle(banner, "background-position", "center");
+    setStyle(banner, "background-size", "cover");
   }
 
   const label =
@@ -218,49 +312,54 @@ export function applyPackHeader(container, theme) {
 /**
  * Apply the layout and theme preferences to one directory container.
  * @param {Element} directory
- * @param {ThemeMap} themes
+ * @param {Map<string, Theme>} index
  * @param {ThemeOptions} options
+ * @param {Set<Element>} themed - Entries handled here, so the caller skips them.
  * @returns {void}
  */
-function themeDirectory(directory, themes, options) {
+function themeDirectory(directory, index, options, themed) {
   toggleClass(directory, MINIMAL_CLASS, Boolean(options.applyMinimalCss));
   toggleClass(directory, HIDE_SOURCE_CLASS, Boolean(options.hideSource));
   toggleClass(directory, HIDE_BANNERS_CLASS, Boolean(options.removeBanners));
 
-  const entries = queryAll(directory, "[data-pack]");
   const alignment = options.applyMinimalCss ? "start" : options.labelAlignment;
-  for (const entry of entries) {
+  for (const entry of queryAll(directory, "[data-pack]")) {
     if (!(entry instanceof HTMLElement)) continue;
-    if (!options.applyMinimalCss) entry.style.height = `${options.bannerHeight}px`;
+    if (!options.applyMinimalCss) setStyle(entry, "height", `${options.bannerHeight}px`);
     applyLabelAlignment(entry, alignment);
-  }
-
-  for (const entriesForModule of Object.values(themes)) {
-    if (!Array.isArray(entriesForModule)) continue;
-    for (const theme of entriesForModule) {
-      for (const container of findPackContainers(directory, theme.dataPack)) {
-        themeEntry(container, theme);
-      }
-    }
+    themed.add(entry);
+    const theme = index.get(entry.getAttribute("data-pack"));
+    if (theme) themeEntry(entry, theme);
   }
 }
 
 /**
  * Apply the layout and theme preferences to every rendered container.
+ *
+ * The previous application is restored first, so this function is idempotent and
+ * a removed theme leaves no inline style behind.
  * @param {ParentNode} [root]
  * @param {{themes?: ThemeMap, options?: ThemeOptions}} [context]
  * @returns {void}
  */
 export function applyThemes(root = globalThis.document, { themes = {}, options = DEFAULT_OPTIONS } = {}) {
   if (!root) return;
+  resetTheming(root);
+
   const resolvedOptions = { ...DEFAULT_OPTIONS, ...options };
+  const index = indexThemes(themes);
+  const themed = new Set();
 
-  for (const directory of findDirectoryRoots(root)) themeDirectory(directory, themes, resolvedOptions);
+  for (const directory of findDirectoryRoots(root)) themeDirectory(directory, index, resolvedOptions, themed);
 
-  for (const entriesForModule of Object.values(themes)) {
-    if (!Array.isArray(entriesForModule)) continue;
-    for (const theme of entriesForModule) {
-      for (const container of findPackContainers(root, theme.dataPack)) applyPackHeader(container, theme);
-    }
+  const containers = [];
+  if (root instanceof Element && root.matches("[data-pack]")) containers.push(root);
+  containers.push(...queryAll(root, "[data-pack]"));
+  for (const container of containers) {
+    if (themed.has(container)) continue;
+    const theme = index.get(container.getAttribute("data-pack"));
+    if (!theme) continue;
+    if (container.querySelector(".header-banner")) applyPackHeader(container, theme);
+    else themeEntry(container, theme);
   }
 }

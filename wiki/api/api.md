@@ -40,16 +40,25 @@ Hooks.once("compendium-themer.ready", (api) => {
 
 ### `getThemes()`
 
-Returns the themes currently registered for this world, grouped by the module id that owns them. The built-in themes are merged with the values stored in the world-scoped `configurations` setting.
+Returns the themes currently registered for this world, grouped by the module id that owns them. The built-in themes are merged with the values stored in the world-scoped `configurations` setting. The name-derived automatic themes are not part of this map; read them with `getTheme()`.
 
 ```js
 const themes = game.modules.get("compendium-themer").api.getThemes();
 console.log(Object.keys(themes));
 ```
 
+### `getTheme(packId)`
+
+Resolves the theme applied to one pack, or `null` when the pack has no theme. A registered theme always wins; when no module registered the pack, the automatic theme derived from its name is returned while the `autoTheme` world setting is enabled.
+
+```js
+const theme = game.modules.get("compendium-themer").api.getTheme("dnd5e.spells");
+console.log(theme?.colorText, theme?.iconText);
+```
+
 ### `addModule(moduleId, options)`
 
-Adds or replaces the themes owned by one module and rebuilds the rendered directory.
+Adds or replaces the themes owned by one module and repaints the rendered directory.
 
 | Param      | Type               | Description                               |
 | ---------- | ------------------ | ----------------------------------------- |
@@ -87,7 +96,7 @@ await game.modules.get("compendium-themer").api.addModule("mmm", [
 
 ### `removeModule(moduleId)`
 
-Removes the themes owned by one module and rebuilds the rendered directory, so the core look comes back. The stored configuration is a world setting, therefore the core synchronizes it to every client and each of them rebuilds its own directory.
+Removes the themes owned by one module and repaints the rendered directory, so the core look comes back. The stored configuration is a world setting, therefore the core synchronizes it to every client and each of them repaints its own directory.
 
 ```js
 await game.modules.get("compendium-themer").api.removeModule("mmm");
@@ -95,11 +104,23 @@ await game.modules.get("compendium-themer").api.removeModule("mmm");
 
 ### `refresh()`
 
-Re-applies the stored themes to the rendered interface without rebuilding it. Use it after changing a world setting outside the settings window.
+Re-applies the stored themes to the rendered interface, including the pack windows that are already open, without rebuilding the directory. Use it after changing a world setting outside the settings window.
 
 ```js
 game.modules.get("compendium-themer").api.refresh();
 ```
+
+### Theme change hook
+
+`addModule` and `removeModule` announce the new theme set. The callback receives the stored theme map, the same value returned by `getThemes()`.
+
+```js
+Hooks.on("compendium-themer.themesChanged", (themes) => {
+    console.log(Object.keys(themes));
+});
+```
+
+Both methods repaint instead of re-rendering: the module records every value it writes and restores it before applying a new theme, so the scroll position, the focused element and the expanded folders survive a theme change.
 
 ## Remote calls
 

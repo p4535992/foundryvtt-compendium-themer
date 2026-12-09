@@ -8,9 +8,12 @@ All notable changes to this module are documented in this file. Group entries un
 
 - Support for Foundry Virtual Tabletop 13 and 14 through `ApplicationV2` render hooks (`renderCompendiumDirectory` and `renderCompendium`) instead of the removed `renderSidebarTab` hook.
 - A public `refresh()` method that re-applies the stored themes to the rendered interface.
+- A public `getTheme(packId)` method that resolves the theme applied to one pack, including the automatic theme derived from its name.
+- A `compendium-themer.themesChanged` hook, announced when `addModule` or `removeModule` changes the stored theme set.
 - The settings window now lists the registered themes and the number of themed packs.
 - The manifest declares `flags.hotReload` for `styles`, `templates` and `lang`, so a Foundry development server reloads those assets.
 - An `autoTheme` world setting, enabled by default, that derives a label color and a Font Awesome icon from the pack name: spells, monsters, items, tables and journals get their own color, every other pack gets a stable color from its id, and a registered theme always wins. Disabling it restores the core directory on every client.
+- An Italian translation of the settings, the settings window and the reset dialog.
 
 ### Changed
 
@@ -23,6 +26,10 @@ All notable changes to this module are documented in this file. Group entries un
 - `addModule` and `removeModule` validate their input and return the stored theme map.
 - The reset settings menu opens a `DialogV2` confirmation instead of a `FormApplication` dialog.
 - The README is now a concise feature overview with Foundry 14 screenshots of the `dnd5e` directory, instead of the template source and distribution guides.
+- A theme is now applied to a directory that is already rendered: the module records every value it writes and restores it before the next application, so a theme change no longer re-renders the directory and keeps the scroll position, the focused element and the expanded folders.
+- The theme application resolves the packs once per render instead of running one DOM query per registered theme, and the pack reference validation lives in a single `pack-id` module.
+- The automatic name rules match whole words, so a pack that merely contains a stem ("Feather Tokens", "Spelljammer Items") is no longer mistaken for a feature or a spell pack. The Italian stems now cover `specie`, `retaggio`, `archetipi`, `talenti`, `libr*`, `brani` and `denaro`.
+- A themed label background no longer lowers the opacity of the label, so the pack name keeps its contrast over a dark banner.
 
 ### Removed
 
@@ -36,7 +43,9 @@ All notable changes to this module are documented in this file. Group entries un
 - The opened pack window is themed from its rendered collection, because Foundry 13 and 14 do not expose the pack reference as a `data-pack` attribute on the window element.
 - Label alignment now sets the `justify-content` of the pack label, which is the element Foundry 13 and 14 position over the banner; the previous `align-items` value had no effect on that markup.
 - An empty `iconText` keeps the icon chosen by the core instead of removing it.
-- Adding or removing a theme rebuilds the compendium directory, so a removed theme stops applying on every client, including the player sessions that receive the world setting.
+- Adding or removing a theme repaints the compendium directory on every client, including the player sessions that receive the world setting, and a removed theme leaves no inline style behind.
+- A theme change now also repaints the pack windows that are already open, which the directory pass cannot reach.
+- The documented luminance floor of the automatic palette matches the measured colors: every entry stays at or above 0.40.
 
 ## [12.0.0]
 

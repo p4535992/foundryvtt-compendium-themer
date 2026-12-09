@@ -1,0 +1,80 @@
+{
+  "__MODULE_ID__": {
+    "Settings": {
+      "ReportIssue": "Segnala un problema",
+      "Configurations": {
+        "Name": "Configurazioni",
+        "Hint": "Configurazioni"
+      },
+      "RemoveBanners": {
+        "Name": "Rimuovi le immagini dei banner",
+        "Hint": "Tutte le immagini dei banner dei compendi verranno rimosse."
+      },
+      "BannerHeight": {
+        "Name": "Altezza dei banner",
+        "Hint": "Altezza delle voci del compendio. Usa 55px per la vista compatta. Il valore predefinito di Foundry è 70px. Questa impostazione viene ignorata se «Applica CSS minimale» è attivo."
+      },
+      "HideSource": {
+        "Name": "Nascondi l'origine del compendio",
+        "Hint": "L'origine del compendio nell'angolo in basso a sinistra verrà nascosta."
+      },
+      "LabelAlignment": {
+        "Name": "Allineamento dell'etichetta",
+        "Hint": "Il lato verso cui viene allineata l'etichetta del compendio. Questa impostazione viene ignorata se «Applica CSS minimale» è attivo.",
+        "Choices": {
+          "Start": "Sinistra",
+          "Center": "Centro",
+          "End": "Destra"
+        }
+      },
+      "ApplyMinimalCss": {
+        "Name": "Applica CSS minimale",
+        "Hint": "Applica uno stile alla directory dei compendi per rendere gli elementi più compatti ma ancora leggibili."
+      },
+      "AutoTheme": {
+        "Name": "Colori e icone automatici",
+        "Hint": "Attivo per impostazione predefinita: i compendi senza un tema registrato ricevono un colore dell'etichetta e un'icona derivati dal nome, così incantesimi, mostri, oggetti, tabelle e diari usano un colore proprio e ogni altro compendio riceve un colore stabile dal suo id. Un tema registrato ha sempre la precedenza. Disattivalo per ripristinare la directory standard."
+      },
+      "Debug": {
+        "Name": "Abilita il debug",
+        "Label": "Stampa i messaggi di debug nella console",
+        "Hint": " "
+      }
+    },
+    "Application": {
+      "Title": "Impostazioni di Compendium Themer",
+      "Description": "Esamina la configurazione dei temi dei compendi applicata a questo client.",
+      "DebugLabel": "Registro di debug",
+      "Enabled": "Attivo",
+      "Disabled": "Disattivo",
+      "EnableDebug": "Abilita il registro di debug",
+      "DisableDebug": "Disabilita il registro di debug",
+      "Note": "Salvato per questo client.",
+      "ThemesLabel": "Temi dei moduli registrati",
+      "ThemesEmpty": "Nessun tema di modulo è registrato per questo mondo.",
+      "ThemesCount": "{count} compendi con un tema."
+    },
+    "Warnings": {
+      "LibWrapperFallback": "Questo modulo sta usando il proprio fallback di base per libWrapper. Attiva il modulo libWrapper per migliorare la compatibilità con gli altri moduli."
+    },
+    "Errors": {
+      "Operation": "Operazione «{operation}» non riuscita. Controlla la console del browser per i dettagli."
+    },
+    "Menus": {
+      "Reset": {
+        "Name": "Ripristina le impostazioni predefinite",
+        "Label": "Ripristina le impostazioni predefinite",
+        "Hint": "Tutte le impostazioni verranno riportate ai valori predefiniti del sistema di gioco attivo."
+      }
+    },
+    "Dialogs": {
+      "ResetSettings": {
+        "Title": "Ripristina le impostazioni del modulo",
+        "Content": "Vuoi davvero ripristinare tutte le impostazioni del modulo ai valori predefiniti del sistema attuale? <strong>QUESTA OPERAZIONE NON PUÒ ESSERE ANNULLATA!</strong>",
+        "Confirm": "Ripristina le impostazioni del modulo",
+        "Done": "Le impostazioni del modulo sono state ripristinate.",
+        "Cancel": "Annulla"
+      }
+    }
+  }
+}

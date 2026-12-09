@@ -29,8 +29,10 @@ The screenshots below come from a Foundry VTT 14.371 session with the **dnd5e** 
 |  ![](./wiki/v14-directory-core.png)   | ![](./wiki/v14-directory-themes.png) |
 |          **Compact layout**           |    **Default automatic theming**     |
 | ![](./wiki/v14-directory-compact.png) |  ![](./wiki/v14-directory-auto.png)  |
+|        **Opened pack window**         |         **Settings window**          |
+|    ![](./wiki/v14-pack-window.png)    | ![](./wiki/v14-settings-window.png)  |
 
-The automatic theme is enabled by default: it derives a label color and an icon from the pack name. The first three screenshots disable it to show the core directory, the themes registered through the public API and the `applyMinimalCss` layout.
+The automatic theme is enabled by default: it derives a label color and an icon from the pack name. The first three screenshots disable it to show the core directory, three themes registered through the public API and the `applyMinimalCss` layout. The last two show the themed header of an opened pack and the settings window.
 
 ## Features
 
@@ -38,7 +40,7 @@ The automatic theme is enabled by default: it derives a label color and an icon 
 - World settings for banner height, label alignment, source visibility, banner removal and a compact one-line layout.
 - An automatic theme, enabled by default, that derives a label color and an icon from the pack name: spells, monsters, items, tables and journals get their own color, every other pack gets a stable color from its id, and a registered theme always wins. Disabling it restores the core directory.
 - Built-in themes for the supported modules listed below.
-- A public API that registers, replaces or removes the themes of another module and rebuilds the directory.
+- A public API that registers, replaces or removes the themes of another module and repaints the directory without re-rendering it, plus `getTheme(packId)` and a `themesChanged` hook.
 - A settings window that lists the registered themes and the client debug setting.
 - Native Foundry 14 remote queries through `ModuleSocket`, with an opt-in socketlib-style adapter.
 - Optional libWrapper integration with no registered wrappers in a fresh install.
@@ -82,10 +84,11 @@ Macros and other modules reach the API at `game.modules.get("compendium-themer")
 const api = game.modules.get("compendium-themer").api;
 await api.whenReady;
 console.log(api.getStatus());
+console.log(api.getTheme("dnd5e.spells"));
 await api.openSettings();
 ```
 
-The full reference, including `addModule` and `removeModule`, is in the [module API guide](wiki/api/api.md).
+The full reference, including `addModule`, `removeModule` and the `themesChanged` hook, is in the [module API guide](wiki/api/api.md).
 
 ## Development
 
