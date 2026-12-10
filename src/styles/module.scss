@@ -99,12 +99,13 @@
         // The legend names the five fields once, so a row stays two lines tall:
         // the folder name with its actions, then the fields that share the
         // legend columns. The banner gets the widest column, because its
-        // options are file names and the two sentinel labels.
+        // options are file names and the two sentinel labels, and it shares the
+        // column with the button that opens the file picker.
         .folder-themes__legend,
         .folder-themes__fields {
             display: grid;
             grid-template-columns:
-                minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 1fr)
+                minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.8fr) minmax(0, 1fr)
                 minmax(0, 1fr);
             gap: 0.4rem;
             align-items: center;
@@ -212,17 +213,20 @@
             }
         }
 
-        // The icon and the background fields share their column with a picker
-        // control: an icon-only button for the Font Awesome grid, the native
-        // color swatch for the label background.
+        // The icon, the banner and the background fields share their column with
+        // a picker control: an icon-only button for the Font Awesome grid, the
+        // Foundry file picker in selection mode for the banner, the native color
+        // swatch for the label background.
         .folder-themes__icon,
+        .folder-themes__banner,
         .folder-themes__background {
             display: flex;
             align-items: center;
             gap: 0.25rem;
             min-width: 0;
 
-            input[type="text"] {
+            input[type="text"],
+            select {
                 flex: 1 1 auto;
             }
 

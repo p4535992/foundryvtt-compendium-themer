@@ -6,7 +6,7 @@
 /** @import { FolderAssetIndex, FolderTheme, FolderThemeEntry, SettingsApplicationConstructor } from "../types.js" */
 
 import { MODULE_ID, MODULE_PATH, translationKey } from "../constants.js";
-import { listFolderAssets, clearAssetCache } from "../features/compendium-theming/asset-library.js";
+import { listFolderAssets, clearAssetCache, isImagePath } from "../features/compendium-theming/asset-library.js";
 import {
   listFolderThemes,
   removeFolderTheme,
@@ -50,12 +50,26 @@ function fontFamilies() {
 }
 
 /**
+ * Expand a hex color to the `#rrggbb` form the native color input requires.
+ *
+ * The label background accepts any CSS background, so a value the input cannot
+ * display returns an empty string and leaves the swatch untouched.
+ * @param {string} value
+ * @returns {string}
+ */
+function hexColor(value) {
+  const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(value ?? "");
+  if (short) return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`.toLowerCase();
+  return /^#[0-9a-f]{6}$/i.test(value ?? "") ? value : "";
+}
+
+/**
  * Read the hex color the picker shows for one background value.
  * @param {string} value
  * @returns {string}
  */
 function backgroundColor(value) {
-  return /^#[0-9a-f]{6}$/i.test(value ?? "") ? value : DEFAULT_BACKGROUND_COLOR;
+  return hexColor(value) || DEFAULT_BACKGROUND_COLOR;
 }
 
 /**
@@ -115,6 +129,8 @@ export class FolderThemesApplication extends HandlebarsApplicationMixin(Applicat
       rescanAssets: FolderThemesApplication.rescanAssets,
       /** Choose the icon of one folder row. */
       pickIcon: FolderThemesApplication.pickIcon,
+      /** Choose the banner of one folder row among the files of the world. */
+      browseBanner: FolderThemesApplication.browseBanner,
     },
   };
 
@@ -168,6 +184,7 @@ export class FolderThemesApplication extends HandlebarsApplicationMixin(Applicat
         font: translationKey("FolderThemes.Font"),
         pickIcon: translationKey("FolderThemes.PickIcon"),
         pickColor: translationKey("FolderThemes.PickColor"),
+        browse: translationKey("FolderThemes.Browse"),
         save: translationKey("FolderThemes.Save"),
         clear: translationKey("FolderThemes.Clear"),
         rescan: translationKey("FolderThemes.Rescan"),
@@ -227,7 +244,8 @@ export class FolderThemesApplication extends HandlebarsApplicationMixin(Applicat
           field.value = picker.value;
         });
         field.addEventListener("input", () => {
-          if (/^#[0-9a-f]{6}$/i.test(field.value)) picker.value = field.value;
+          const hex = hexColor(field.value);
+          if (hex) picker.value = hex;
         });
       }
       const iconField = row.querySelector('[name="iconText"]');
@@ -255,6 +273,42 @@ export class FolderThemesApplication extends HandlebarsApplicationMixin(Applicat
     if (!icon) return;
     field.value = icon;
     field.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  /**
+   * Choose the banner of one folder row among the files of the world.
+   *
+   * The picker runs in selection mode: it lists the files of the `data` source
+   * and refuses to upload, so the module still writes no file. The chosen path
+   * joins the banner list even when it lives outside the scanned folders.
+   * @param {Event} event
+   * @param {HTMLElement} target
+   * @returns {Promise<void>}
+   */
+  static async browseBanner(event, target) {
+    event.preventDefault();
+    const select = target?.closest?.("[data-folder-id]")?.querySelector?.('[name="bannerImage"]');
+    const FilePicker = globalThis.foundry?.applications?.apps?.FilePicker?.implementation;
+    if (!select || typeof FilePicker !== "function") return;
+    const picker = new FilePicker({
+      type: "image",
+      current: isImagePath(select.value) ? select.value : "",
+      allowUpload: false,
+      callback: (path) => FolderThemesApplication.applyBannerPath(select, path),
+    });
+    await picker.render({ force: true });
+  }
+
+  /**
+   * Select one banner path, adding it to the list when it comes from elsewhere.
+   * @param {HTMLSelectElement} select
+   * @param {string} path
+   * @returns {void}
+   */
+  static applyBannerPath(select, path) {
+    if (!select || !path) return;
+    if (![...select.options].some((option) => option.value === path)) select.append(new Option(path, path));
+    select.value = path;
   }
 
   /**

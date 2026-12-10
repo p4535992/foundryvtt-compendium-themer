@@ -8,10 +8,12 @@ All notable changes to this module are documented in this file. Group entries un
 
 - An icon picker in the folder theme window: it searches the Font Awesome icons the client already loaded, so it needs no network call, no extra dependency and no stylesheet of its own, and it writes the chosen classes into the `iconText` field. The tiles follow the style select (`solid`, `regular`, `brands`), the stored icon is highlighted, and the row icon follows the field while it is edited.
 - A color swatch beside the label background field, and the font families installed in the client as suggestions for the font family field.
+- A folder button beside the banner list of every folder row: it opens the Foundry file picker in selection mode (`allowUpload: false`), so any image the client can already serve is chosen without copying it into the world folder, and the chosen path joins the list.
 
 ### Changed
 
 - The folder theme window keeps every field editable by hand: the pickers write into the text fields, so a class, a CSS color or a font stack outside the offered lists still works.
+- The label background swatch follows a hex color typed in the field, `#rgb` included, and leaves the swatch untouched for any other CSS background.
 
 ## [14.0.0] - 2026-12-10
 

@@ -106,19 +106,29 @@
                     />
                 </span>
 
-                <select
-                    name="bannerImage"
-                    aria-label="{{localize ../labels.banner}}"
-                    title="{{localize ../labels.bannerHint}}"
-                >
-                    {{#each banners}}
-                    {{#if selected}}
-                    <option value="{{ value }}" selected>{{ label }}</option>
-                    {{else}}
-                    <option value="{{ value }}">{{ label }}</option>
-                    {{/if}}
-                    {{/each}}
-                </select>
+                <span class="folder-themes__banner">
+                    <select
+                        name="bannerImage"
+                        aria-label="{{localize ../labels.banner}}"
+                        title="{{localize ../labels.bannerHint}}"
+                    >
+                        {{#each banners}}
+                        {{#if selected}}
+                        <option value="{{ value }}" selected>{{ label }}</option>
+                        {{else}}
+                        <option value="{{ value }}">{{ label }}</option>
+                        {{/if}}
+                        {{/each}}
+                    </select>
+                    <button
+                        type="button"
+                        data-action="browseBanner"
+                        title="{{localize ../labels.browse}}"
+                        aria-label="{{localize ../labels.browse}}"
+                    >
+                        <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+                    </button>
+                </span>
 
                 <span class="folder-themes__background">
                     <input

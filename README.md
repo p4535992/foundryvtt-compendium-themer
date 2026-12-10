@@ -22,50 +22,48 @@ The module requires **Foundry VTT 14**: the manifest declares `minimum`, `verifi
 
 ## Screenshots
 
-The screenshots below come from a Foundry VTT 14.371 session with the **dnd5e** system.
+The screenshots below come from a Foundry VTT 14.371 session with the **dnd5e** system. The left column always shows the default state — the core directory, the module defaults or the world setting — and the right column the combination that changes it.
 
-|            Core directory             |          Registered themes           |
-| :-----------------------------------: | :----------------------------------: |
-|  ![](./wiki/v14-directory-core.png)   | ![](./wiki/v14-directory-themes.png) |
-|          **Compact layout**           |    **Default automatic theming**     |
-| ![](./wiki/v14-directory-compact.png) |  ![](./wiki/v14-directory-auto.png)  |
-|        **Opened pack window**         |         **Settings window**          |
-|    ![](./wiki/v14-pack-window.png)    | ![](./wiki/v14-settings-window.png)  |
+|       **Default: core directory**        |         **Themed: registered themes**         |
+| :--------------------------------------: | :-------------------------------------------: |
+|    ![](./wiki/v14-directory-core.png)    |     ![](./wiki/v14-directory-themes.png)      |
+|       **Default: automatic theme**       |       **Themed: backgrounds restored**        |
+|    ![](./wiki/v14-directory-auto.png)    |        ![](./wiki/v14-banners-on.png)         |
+|       **Default: compact layout**        |   **Themed: compact layout, hidden source**   |
+|  ![](./wiki/v14-directory-compact.png)   | ![](./wiki/v14-combo-auto-compact-source.png) |
+| **Default: per-folder banner overrides** | **Themed: automatic theme + compact layout**  |
+|  ![](./wiki/v14-banners-overrides.png)   |    ![](./wiki/v14-combo-auto-compact.png)     |
 
-The automatic theme is enabled by default: it derives a label color from the pack id and an icon from the pack name. The first three screenshots disable it to show the core directory, three themes registered through the public API and the `applyMinimalCss` layout. The automatic screenshot keeps the world as it is: the packs inside the colored compendium folders of the dnd5e system inherit the folder hue, while the two packs outside a folder keep the hue of the package, and the compendium backgrounds are hidden because that is the module default. The last two show the themed header of an opened pack and the settings window.
+The automatic theme is enabled by default: it derives a label color from the pack id and an icon from the pack name. The first row disables it to show the core directory and three themes registered through the public API. The second row keeps the world as it is, with the compendium backgrounds hidden because that is the module default, and restores them on the right. The third row applies the `applyMinimalCss` one-line layout and then hides the package name. The last row mixes the three banner states: `D&D Legacy Content` uses `No banner`, `Character Features` and `D&D Modern Content` keep `Default` and follow the world setting, `Items & Spells` shows the `parchment.png` banner and `Monsters` uses `Core banner` to bring the original images back; on the right the same world runs the automatic theme together with the compact layout.
+
+### Module windows
+
+Foundry has no default counterpart for these windows, so they are listed on their own.
+
+| **Themed: opened pack window**  |  **Themed: folder themes window**   |
+| :-----------------------------: | :---------------------------------: |
+| ![](./wiki/v14-pack-window.png) |  ![](./wiki/v14-folder-themes.png)  |
+|     **Themed: icon picker**     |     **Themed: settings window**     |
+| ![](./wiki/v14-icon-picker.png) | ![](./wiki/v14-settings-window.png) |
+
+The pack window follows the theme of its pack, the folder themes window registers a theme on a compendium folder, the icon picker searches the Font Awesome icons the client already loaded, and the settings window lists the registered themes and the client debug setting.
 
 ### Compendium backgrounds
 
 ![Compendium backgrounds setting](./wiki/v14-banners-setting.png)
 
-`Hide Compendium Backgrounds` is a world setting, enabled by default, that hides the banner image of every compendium pack: the directory keeps the label, the icon and the source footer, so a large library reads as a list instead of a wall of images. The same switch is available in the module settings window, which shows the action it will perform (`Show backgrounds` or `Hide backgrounds`).
-
-|   **Backgrounds hidden (default)**    |        **Backgrounds restored**        |
-| :-----------------------------------: | :------------------------------------: |
-|  ![](./wiki/v14-directory-auto.png)   |     ![](./wiki/v14-banners-on.png)     |
-|       **Per-folder overrides**        |  **Automatic theme + compact layout**  |
-| ![](./wiki/v14-banners-overrides.png) | ![](./wiki/v14-combo-auto-compact.png) |
-
-A compendium folder theme overrides the world setting for its packs, so the overrides screenshot mixes the three states: `D&D Legacy Content` uses `No banner`, `Character Features` and `D&D Modern Content` keep `Default` and follow the world setting, `Items & Spells` shows the `parchment.png` banner and `Monsters` uses `Core banner` to bring the original images back.
-
-|     **Compact layout with hidden source**     |
-| :-------------------------------------------: |
-| ![](./wiki/v14-combo-auto-compact-source.png) |
-
-The compact layout replaces the banner with a one-line row, so it hides the backgrounds whatever the setting says; `Hide Compendium Source` can then drop the package name on the right.
+`Hide Compendium Backgrounds` is a world setting, enabled by default, that hides the banner image of every compendium pack: the directory keeps the label, the icon and the source footer, so a large library reads as a list instead of a wall of images. The same switch is available in the module settings window, which shows the action it will perform (`Show backgrounds` or `Hide backgrounds`). A compendium folder theme overrides the setting for its packs, and the compact layout replaces the banner with a one-line row, so it hides the backgrounds whatever the setting says.
 
 ### Compendium folder themes
 
-![Compendium folder themes window](./wiki/v14-folder-themes.png)
-
-The window registers an icon, a color, a banner, a label background and a font family on a compendium folder. The screenshot shows the `Monsters` folder of the dnd5e world with a dragon icon, a teal palette, a dark label background and the `Core banner` option, while `Items & Spells` shows the `parchment.png` banner: the packs stored in those folders use them, while the packs of the other folders keep their own color. A field left empty keeps the folder color or the automatic palette, and the banner list reads both the images shipped with the module and the ones placed in `worlds/<world>/compendium-themer/folders`, which the window rescans on request; it uploads no file. The module ships three neutral banners, `slate.png`, `parchment.png` and `ink.png`, so the list is never empty, and the first three entries are not files: `Default (world setting)` follows `Hide Compendium Backgrounds`, `No banner` removes the image and `Core banner` restores the one shipped with the pack. Each folder takes two lines: its name with the save and clear buttons, then the five fields under a single legend. The icon field opens a picker that searches the Font Awesome icons already loaded by the client, the label background pairs its text field with a color swatch, and the font family suggests the families installed in the client.
+The window registers an icon, a color, a banner, a label background and a font family on a compendium folder. The screenshot above shows the `Monsters` folder of the dnd5e world with a dragon icon, a teal palette, a dark label background and the `Core banner` option, while `Items & Spells` shows the `parchment.png` banner: the packs stored in those folders use them, while the packs of the other folders keep their own color. A field left empty keeps the folder color or the automatic palette, and the banner list reads both the images shipped with the module and the ones placed in `worlds/<world>/compendium-themer/folders`, which the window rescans on request; it uploads no file. The folder button next to the list opens the Foundry file picker in selection mode (`allowUpload: false`), so any image the client can already serve — `modules/...`, `worlds/...`, `assets/...` — can be chosen without copying it first, and the chosen path joins the list. The module ships three neutral banners, `slate.png`, `parchment.png` and `ink.png`, so the list is never empty, and the first three entries are not files: `Default (world setting)` follows `Hide Compendium Backgrounds`, `No banner` removes the image and `Core banner` restores the one shipped with the pack. Each folder takes two lines: its name with the save and clear buttons, then the five fields under a single legend. The icon field opens a picker that searches the Font Awesome icons already loaded by the client, the label background pairs its text field with a color swatch, and the font family suggests the families installed in the client.
 
 ## Features
 
 - Per-pack banner images, label colors, Font Awesome icons, label backgrounds and font families, applied to the directory entry and to the opened pack window.
 - Per-folder themes: an icon, a color, a banner, a label background and a font family registered on a compendium folder, applied to every pack inside it, subfolders included. The theme is stored on the folder itself, so it travels with the world; a field left empty keeps the folder color or the automatic palette, and a theme registered for one exact pack still wins.
 - A folder theme overrides the world background setting: its banner field offers `Default (world setting)`, `No banner` and `Core banner` besides the image list, so one folder can hide the background, bring the original image back or show its own banner while the rest of the directory follows the world setting.
-- A folder theme window that lists the compendium folders and the banner images available to them: the images shipped with the module and the ones placed in `worlds/<world>/compendium-themer/folders`, which the window rescans on request. The module uploads no file: a custom banner is added to that folder, or set with `setFolderTheme()`. The icon field opens a searchable picker over the Font Awesome icons the client already loaded, the label background pairs its text field with a color swatch, and the font family suggests the families installed in the client.
+- A folder theme window that lists the compendium folders and the banner images available to them: the images shipped with the module and the ones placed in `worlds/<world>/compendium-themer/folders`, which the window rescans on request, plus a folder button that opens the Foundry file picker in selection mode (`allowUpload: false`) for any image the client can already serve. The module uploads no file: a custom banner is chosen with the picker, added to that folder, or set with `setFolderTheme()`. The icon field opens a searchable picker over the Font Awesome icons the client already loaded, the label background pairs its text field with a color swatch, and the font family suggests the families installed in the client.
 - World settings for banner height, label alignment, source visibility, compendium backgrounds (hidden by default), a compact one-line layout and the automatic palette.
 - An automatic theme, enabled by default, that derives the label color from the pack id: every pack of a package shares one hue and each pack keeps its own slightly different shade, while the icon comes from the pack id segment, the pack name or the document type. Nothing is hardcoded per game system: the installed packages are spread over the color wheel, a colored compendium folder drives the hue of the packs it contains, and the `autoThemeHue` and `autoThemeSaturation` world settings tune or force the palette. A registered theme always wins, and disabling it restores the core directory.
 - Built-in themes for the supported modules listed below.
@@ -157,6 +155,8 @@ Any issues, bugs, or feature requests are always welcome to be reported directly
 - Images for the module [compendiums-mythos-workshop-dnd5e]() with source a private compendium module in the folder [Images](src/assets/compendiums-mythos-workshop-dnd5e/) are generated with [bing create](https://www.bing.com/create) under these [term of use](https://www.bing.com/new/termsofuse?FORM=GENTOS)
 - Images for the module [Broderick's Compendium: Plants and Fungi Across the Realm](https://github.com/marcstraube/foundryvtt-brodericks-compendium) with source recovered from the module himself are under these [term of use](https://foundryvtt.com/article/license/)
 - **Project tooling** — the build, test and release scripts derive from the MIT-licensed [Foundry VTT Module Template](https://github.com/p4535992/foundryvtt-module-template). Copyright (c) 2025 Derek Fredrickson.
+- **Font Awesome icon chooser** — the icon picker is inspired by the MIT-licensed [fa-icon-chooser](https://github.com/FortAwesome/fa-icon-chooser) by Fonticons, Inc. The module bundles neither that package nor its stylesheet: the package queries the Font Awesome search index over the network, while this picker reads the icon names from the Font Awesome stylesheets the client already loaded, so it works offline and matches the installed version.
+- **Font Awesome** — Foundry VTT ships Font Awesome **Pro** 7.2.0 under the commercial license held by Foundry Gaming LLC, whose `LICENSE.txt` forbids third-party packages from re-packaging those icons. The module bundles no icon font and no icon index: it lists the class names the client already loaded, and only when no stylesheet is readable it falls back to a short list of Font Awesome Free folder icons.
 - **Bundled libWrapper shim** — MIT License. Copyright © 2021 fvtt-lib-wrapper Rui Pinheiro.
 - **Optional libWrapper module** — the separately installed library uses the GNU Lesser General Public License, version 3.
 

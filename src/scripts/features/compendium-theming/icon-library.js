@@ -23,6 +23,7 @@ export const DEFAULT_ICON_FAMILY = "solid";
  *
  * The list covers the folder and document icons a compendium theme usually
  * needs, so the picker stays usable in a browser that hides its stylesheets.
+ * Every name is a Font Awesome Free icon, so the fallback needs no Pro license.
  */
 export const FALLBACK_ICON_NAMES = Object.freeze([
   "book",
@@ -65,7 +66,6 @@ export const FALLBACK_ICON_NAMES = Object.freeze([
   "moon",
   "music",
   "person",
-  "person-fairy",
   "radiation",
   "scroll",
   "shield",
