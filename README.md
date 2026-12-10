@@ -22,41 +22,95 @@ The module requires **Foundry VTT 14**: the manifest declares `minimum`, `verifi
 
 ## Screenshots
 
-The screenshots below come from a Foundry VTT 14.371 session with the **dnd5e** system. The left column always shows the default state — the core directory, the module defaults or the world setting — and the right column the combination that changes it.
+The screenshots come from a Foundry VTT 14.371 session with the **dnd5e** system. Every section shows the same three phases, left to right:
 
-|       **Default: core directory**        |         **Themed: registered themes**         |
-| :--------------------------------------: | :-------------------------------------------: |
-|    ![](./wiki/v14-directory-core.png)    |     ![](./wiki/v14-directory-themes.png)      |
-|       **Default: automatic theme**       |       **Themed: backgrounds restored**        |
-|    ![](./wiki/v14-directory-auto.png)    |        ![](./wiki/v14-banners-on.png)         |
-|       **Default: compact layout**        |   **Themed: compact layout, hidden source**   |
-|  ![](./wiki/v14-directory-compact.png)   | ![](./wiki/v14-combo-auto-compact-source.png) |
-| **Default: per-folder banner overrides** | **Themed: automatic theme + compact layout**  |
-|  ![](./wiki/v14-banners-overrides.png)   |    ![](./wiki/v14-combo-auto-compact.png)     |
+- **Prima** — the client with no theme: the core directory, or the core pack window.
+- **Dopo** — the automatic theme, which the module applies by default: it derives a label color from the pack id and an icon from the pack name.
+- **Caso d'uso** — the functionality or the combination of functionalities the section is about.
 
-The automatic theme is enabled by default: it derives a label color from the pack id and an icon from the pack name. The first row disables it to show the core directory and three themes registered through the public API. The second row keeps the world as it is, with the compendium backgrounds hidden because that is the module default, and restores them on the right. The third row applies the `applyMinimalCss` one-line layout and then hides the package name. The last row mixes the three banner states: `D&D Legacy Content` uses `No banner`, `Character Features` and `D&D Modern Content` keep `Default` and follow the world setting, `Items & Spells` shows the `parchment.png` banner and `Monsters` uses `Core banner` to bring the original images back; on the right the same world runs the automatic theme together with the compact layout.
+The first two columns repeat on purpose, so every row can be read on its own; the pack window row uses the same pack at the same size in all three columns.
 
-### Module windows
+### Registered themes
 
-Foundry has no default counterpart for these windows, so they are listed on their own.
+Three themes registered through the public API replace the automatic palette: the packs of one module share a color and a banner.
 
-| **Themed: opened pack window**  |  **Themed: folder themes window**   |
-| :-----------------------------: | :---------------------------------: |
-| ![](./wiki/v14-pack-window.png) |  ![](./wiki/v14-folder-themes.png)  |
-|     **Themed: icon picker**     |     **Themed: settings window**     |
-| ![](./wiki/v14-icon-picker.png) | ![](./wiki/v14-settings-window.png) |
-
-The pack window follows the theme of its pack, the folder themes window registers a theme on a compendium folder, the icon picker searches the Font Awesome icons the client already loaded, and the settings window lists the registered themes and the client debug setting.
+|        **Prima** — no theme        |     **Dopo** — automatic theme     | **Caso d'uso** — three registered themes |
+| :--------------------------------: | :--------------------------------: | :--------------------------------------: |
+| ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) |   ![](./wiki/v14-directory-themes.png)   |
 
 ### Compendium backgrounds
 
+`Hide Compendium Backgrounds` is a world setting, enabled by default, that hides the banner image of every compendium pack: the directory keeps the label, the icon and the source footer, so a large library reads as a list instead of a wall of images.
+
+|        **Prima** — no theme        |     **Dopo** — automatic theme     | **Caso d'uso** — backgrounds restored |
+| :--------------------------------: | :--------------------------------: | :-----------------------------------: |
+| ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) |    ![](./wiki/v14-banners-on.png)     |
+
+The setting lives in Foundry's **Configure Settings** window, under the module section:
+
 ![Compendium backgrounds setting](./wiki/v14-banners-setting.png)
 
-`Hide Compendium Backgrounds` is a world setting, enabled by default, that hides the banner image of every compendium pack: the directory keeps the label, the icon and the source footer, so a large library reads as a list instead of a wall of images. The same switch is available in the module settings window, which shows the action it will perform (`Show backgrounds` or `Hide backgrounds`). A compendium folder theme overrides the setting for its packs, and the compact layout replaces the banner with a one-line row, so it hides the backgrounds whatever the setting says.
+A compendium folder theme overrides the setting for its packs, and the compact layout replaces the banner with a one-line row, so it hides the backgrounds whatever the setting says.
 
-### Compendium folder themes
+### Compact layout
 
-The window registers an icon, a color, a banner, a label background and a font family on a compendium folder. The screenshot above shows the `Monsters` folder of the dnd5e world with a dragon icon, a teal palette, a dark label background and the `Core banner` option, while `Items & Spells` shows the `parchment.png` banner: the packs stored in those folders use them, while the packs of the other folders keep their own color. A field left empty keeps the folder color or the automatic palette, and the banner list reads both the images shipped with the module and the ones placed in `worlds/<world>/compendium-themer/folders`, which the window rescans on request; it uploads no file. The folder button next to the list opens the Foundry file picker in selection mode (`allowUpload: false`), so any image the client can already serve — `modules/...`, `worlds/...`, `assets/...` — can be chosen without copying it first, and the chosen path joins the list. The module ships three neutral banners, `slate.png`, `parchment.png` and `ink.png`, so the list is never empty, and the first three entries are not files: `Default (world setting)` follows `Hide Compendium Backgrounds`, `No banner` removes the image and `Core banner` restores the one shipped with the pack. Each folder takes two lines: its name with the save and clear buttons, then the five fields under a single legend. The icon field opens a picker that searches the Font Awesome icons already loaded by the client, the label background pairs its text field with a color swatch, and the font family suggests the families installed in the client.
+`applyMinimalCss` replaces the banner with a one-line row.
+
+|        **Prima** — no theme        |     **Dopo** — automatic theme     |    **Caso d'uso** — compact layout    |
+| :--------------------------------: | :--------------------------------: | :-----------------------------------: |
+| ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) | ![](./wiki/v14-directory-compact.png) |
+
+### Compact layout with the package name hidden
+
+|        **Prima** — no theme        |     **Dopo** — automatic theme     | **Caso d'uso** — compact layout, package name hidden |
+| :--------------------------------: | :--------------------------------: | :--------------------------------------------------: |
+| ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) |    ![](./wiki/v14-combo-auto-compact-source.png)     |
+
+### Per-folder banner overrides
+
+The third column mixes the three banner states: `D&D Legacy Content` uses `No banner`, `Character Features` and `D&D Modern Content` keep `Default` and follow the world setting, `Items & Spells` shows the `parchment.png` banner and `Monsters` uses `Core banner` to bring the original images back.
+
+|        **Prima** — no theme        |     **Dopo** — automatic theme     | **Caso d'uso** — per-folder overrides |
+| :--------------------------------: | :--------------------------------: | :-----------------------------------: |
+| ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) | ![](./wiki/v14-banners-overrides.png) |
+
+### Automatic theme with the compact layout
+
+|        **Prima** — no theme        |     **Dopo** — automatic theme     | **Caso d'uso** — automatic theme and compact layout |
+| :--------------------------------: | :--------------------------------: | :-------------------------------------------------: |
+| ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) |       ![](./wiki/v14-combo-auto-compact.png)        |
+
+### Opened pack window
+
+The pack window follows the theme of its pack: the core header, the automatic one and a theme registered for that pack.
+
+|     **Prima** — core pack window     |      **Dopo** — automatic theme      | **Caso d'uso** — registered theme |
+| :----------------------------------: | :----------------------------------: | :-------------------------------: |
+| ![](./wiki/v14-pack-window-core.png) | ![](./wiki/v14-pack-window-auto.png) |  ![](./wiki/v14-pack-window.png)  |
+
+### Folder themes window
+
+Foundry has no default counterpart for this window, because the module adds it: the first two columns show where its result lands, the third the window itself. The window registers an icon, a color, a banner, a label background and a font family on a compendium folder. The screenshot shows the `Monsters` folder of the dnd5e world with a dragon icon, a teal palette, a dark label background and the `Core banner` option, while `Items & Spells` shows the `parchment.png` banner: the packs stored in those folders use them, while the packs of the other folders keep their own color. A field left empty keeps the folder color or the automatic palette, and the banner list reads both the images shipped with the module and the ones placed in `worlds/<world>/compendium-themer/folders`, which the window rescans on request; it uploads no file. The folder button next to the list opens the Foundry file picker in selection mode (`allowUpload: false`), so any image the client can already serve — `modules/...`, `worlds/...`, `assets/...` — can be chosen without copying it first, and the chosen path joins the list. The module ships three neutral banners, `slate.png`, `parchment.png` and `ink.png`, so the list is never empty, and the first three entries are not files: `Default (world setting)` follows `Hide Compendium Backgrounds`, `No banner` removes the image and `Core banner` restores the one shipped with the pack. Each folder takes two lines: its name with the save and clear buttons, then the five fields under a single legend. The icon field opens the picker described below, the label background pairs its text field with a color swatch, and the font family suggests the families installed in the client.
+
+|        **Prima** — no theme        |     **Dopo** — automatic theme     | **Caso d'uso** — folder themes window |
+| :--------------------------------: | :--------------------------------: | :-----------------------------------: |
+| ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) |   ![](./wiki/v14-folder-themes.png)   |
+
+### Icon picker
+
+The icon field opens a picker that searches the Font Awesome icons the client already loaded: the style selector narrows the search, the counter reports how many icons match, and the module bundles no icon font and no icon index.
+
+|        **Prima** — no theme        |     **Dopo** — automatic theme     |  **Caso d'uso** — icon picker   |
+| :--------------------------------: | :--------------------------------: | :-----------------------------: |
+| ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) | ![](./wiki/v14-icon-picker.png) |
+
+### Settings window
+
+The settings window lists the registered themes, the compendium backgrounds action it will perform (`Show backgrounds` or `Hide backgrounds`) and the client debug setting, opened from **Configure Settings** → **Compendium Themer settings** or with `openSettings()`.
+
+|        **Prima** — no theme        |     **Dopo** — automatic theme     |  **Caso d'uso** — settings window   |
+| :--------------------------------: | :--------------------------------: | :---------------------------------: |
+| ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) | ![](./wiki/v14-settings-window.png) |
 
 ## Features
 
