@@ -14,7 +14,7 @@ All notable changes to this module are documented in this file. Group entries un
 - A `compendium-themer.themesChanged` hook, announced when `addModule` or `removeModule` changes the stored theme set.
 - The settings window now lists the registered themes and the number of themed packs.
 - The manifest declares `flags.hotReload` for `styles`, `templates` and `lang`, so a Foundry development server reloads those assets.
-- An `autoTheme` world setting, enabled by default, that derives a label color and a Font Awesome icon from the pack name: spells, monsters, items, tables and journals get their own color, every other pack gets a stable color from its id, and a registered theme always wins. Disabling it restores the core directory on every client.
+- An `autoTheme` world setting, enabled by default, that derives the label color from the pack id: every pack of a package shares one color family (`dnd5e`, `pf2e` and `black-flag` are curated, any other package gets a stable hue from its name) and each pack keeps its own slightly different shade, while the icon comes from the pack id segment, the pack name or the document type. A registered theme always wins, and disabling it restores the core directory on every client.
 - An Italian translation of the settings, the settings window and the reset dialog.
 
 ### Changed
@@ -32,12 +32,14 @@ All notable changes to this module are documented in this file. Group entries un
 - A theme is now applied to a directory that is already rendered: the module records every value it writes and restores it before the next application, so a theme change no longer re-renders the directory and keeps the scroll position, the focused element and the expanded folders.
 - The theme application resolves the packs once per render instead of running one DOM query per registered theme, and the pack reference validation lives in a single `pack-id` module.
 - The automatic name rules match whole words, so a pack that merely contains a stem ("Feather Tokens", "Spelljammer Items") is no longer mistaken for a feature or a spell pack. The Italian stems now cover `specie`, `retaggio`, `archetipi`, `talenti`, `libr*`, `brani` and `denaro`.
+- The automatic color now comes from the pack id instead of the pack name, so the packs listed under one package read as shades of one color instead of unrelated colors, and the `dnd5e`, `pf2e` and `black-flag` systems no longer share one color per category.
 - A themed label background no longer lowers the opacity of the label, so the pack name keeps its contrast over a dark banner.
 
 ### Removed
 
 - The `utils/` scripts, `vite.config.mjs`, the legacy ESLint configuration and the Husky hooks, replaced by `build/` and `.githooks/`.
 - The unused Svelte, TyphonJS, Font Awesome, moment, rollup and less dependencies.
+- The whole socket layer inherited from the template: `ModuleSocket`, the socketlib-style `SocketlibProxy` adapter, the `getStatus` remote action, the `api.socket` accessor, the `socket` flag in the manifest and the socketlib migration guide. A theme change is a world setting that Foundry already delivers to every client, so the module needs no socket channel and no remote action.
 
 ### Fixed
 

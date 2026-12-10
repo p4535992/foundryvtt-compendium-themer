@@ -11,21 +11,21 @@ import { onInit } from "../src/scripts/hooks/init.js";
 import { onSetup } from "../src/scripts/hooks/setup.js";
 import { onReady } from "../src/scripts/hooks/ready.js";
 import { MODULE_ID, MODULE_PATH, MODULE_TITLE, translationKey } from "../src/scripts/constants.js";
-import { moduleSocket } from "../src/scripts/socket/module-socket.js";
 import { getLibWrapper, LibWrapperFallback } from "../src/scripts/lib/libwrapper-shim.js";
 import { configureLogging, reportError } from "../src/scripts/logger.js";
 import {
-  AUTO_COLORS,
   AUTO_THEME_GROUP,
+  PACKAGE_FAMILIES,
   autoThemeFor,
   collectAutoThemes,
   colorForPack,
+  familyForPack,
   withAutoThemes,
 } from "../src/scripts/features/compendium-theming/auto-theme.js";
 import { indexThemes } from "../src/scripts/features/compendium-theming/dom.js";
 
 function createApiController(openApplication) {
-  const api = new ModuleApi({ openApplication, socket: null });
+  const api = new ModuleApi({ openApplication });
   return {
     api,
     markReady: () => api._markReady(),
@@ -33,9 +33,8 @@ function createApiController(openApplication) {
   };
 }
 
-test("lifecycle exposes the public API and active socket after services are ready", async (t) => {
+test("lifecycle exposes the public API after services are ready", async (t) => {
   const previousGame = globalThis.game;
-  const previousConfig = globalThis.CONFIG;
   const previousFoundry = globalThis.foundry;
   const previousHooks = globalThis.Hooks;
   let phase = "init";
@@ -44,13 +43,10 @@ test("lifecycle exposes the public API and active socket after services are read
   const reads = [];
   const loadedTemplates = [];
   const emitted = [];
-  const source = { socket: true, version: "14.0.0" };
+  const source = { version: "14.0.0" };
   const installedModule = { ...source, toObject: () => ({ ...source }), toJSON: () => ({ ...source }) };
-  const user = { id: "current-user", active: true, isGM: false, can: () => true };
   globalThis.game = {
     modules: new Map([[moduleApi.id, installedModule]]),
-    user,
-    users: new Map([[user.id, user]]),
     settings: {
       register(namespace, key) {
         assert.equal(phase, "init");
@@ -67,7 +63,6 @@ test("lifecycle exposes the public API and active socket after services are read
       },
     },
   };
-  globalThis.CONFIG = { queries: {} };
   class ApplicationV2 {}
   globalThis.foundry = {
     applications: {
@@ -81,11 +76,8 @@ test("lifecycle exposes the public API and active socket after services are read
     callAll: (...args) => emitted.push(args),
   };
   t.after(() => {
-    moduleSocket.dispose();
     if (previousGame === undefined) delete globalThis.game;
     else globalThis.game = previousGame;
-    if (previousConfig === undefined) delete globalThis.CONFIG;
-    else globalThis.CONFIG = previousConfig;
     if (previousFoundry === undefined) delete globalThis.foundry;
     else globalThis.foundry = previousFoundry;
     if (previousHooks === undefined) delete globalThis.Hooks;
@@ -119,9 +111,7 @@ test("lifecycle exposes the public API and active socket after services are read
   assert.equal(typeof renderHooks.get("renderCompendium"), "function");
   assert.deepEqual(reads, []);
   assert.equal(moduleApi.ready, false);
-  assert.equal(moduleApi.socket.active, false);
-  assert.equal(installedModule.socket, true);
-  assert.equal(typeof globalThis.CONFIG.queries[`${MODULE_ID}.getStatus`], "function");
+  assert.equal(installedModule.socket, undefined);
 
   phase = "setup";
   onSetup();
@@ -130,25 +120,14 @@ test("lifecycle exposes the public API and active socket after services are read
   phase = "ready";
   await onReady();
   assert.equal(await moduleApi.whenReady, moduleApi);
-  assert.equal(installedModule.socket, moduleApi.socket);
-  assert.equal(installedModule.socket.active, true);
-  assert.equal(installedModule.socket.compat, moduleApi.socket.compat);
-  assert.equal(installedModule.socket.compat.active, true);
-  assert.equal(installedModule.toObject(true).socket, true);
   assert.deepEqual(loadedTemplates, [`${MODULE_PATH}/templates/module-settings.hbs`]);
   assert.deepEqual(emitted, [[`${MODULE_ID}.ready`, moduleApi]]);
-  const status = await globalThis.CONFIG.queries[`${MODULE_ID}.getStatus`]({}, { user });
-  assert.deepEqual(status, {
+  assert.deepEqual(moduleApi.getStatus(), {
     id: MODULE_ID,
     title: MODULE_TITLE,
     version: "14.0.0",
     ready: true,
     status: "ready",
-    socketActive: true,
-    socketProvider: "foundry",
-  });
-  assert.deepEqual(await globalThis.CONFIG.queries[`${MODULE_ID}.compat-getStatus`]({ args: [] }, { user }), {
-    result: [status],
   });
 });
 
@@ -444,13 +423,13 @@ test("template helpers use the module namespace and preserve existing registrati
   assert.equal(Object.hasOwn(registry, `${MODULE_ID}-fresh`), false);
 });
 
-test("automatic themes derive a color and an icon from the pack name", () => {
+test("automatic themes derive a color from the pack id and an icon from the name", () => {
   assert.equal(autoThemeFor({}), null);
   assert.equal(autoThemeFor({ id: "not a pack" }), null);
 
   assert.deepEqual(autoThemeFor({ id: "dnd5e.spells", label: "Spells (SRD)", type: "Item" }), {
     dataPack: "dnd5e.spells",
-    colorText: "#c9a6ff",
+    colorText: colorForPack("dnd5e.spells"),
     iconText: "fa-solid fa-wand-sparkles",
   });
   assert.equal(
@@ -472,9 +451,30 @@ test("automatic themes derive a color and an icon from the pack name", () => {
 
   const unknown = autoThemeFor({ id: "acme.unknown", label: "Zeta", type: "JournalEntry" });
   assert.equal(unknown.iconText, "fa-solid fa-book");
-  assert.ok(AUTO_COLORS.includes(unknown.colorText));
+  assert.match(unknown.colorText, /^#[0-9a-f]{6}$/u);
   assert.equal(unknown.colorText, colorForPack("acme.unknown"));
   assert.equal(colorForPack("acme.unknown"), colorForPack("acme.unknown"));
+});
+
+test("the pack id selects the color family and its per-pack shade", () => {
+  assert.deepEqual(familyForPack("dnd5e.spells"), PACKAGE_FAMILIES.dnd5e);
+  assert.deepEqual(familyForPack("pf2e.bestiary"), PACKAGE_FAMILIES.pf2e);
+  assert.deepEqual(familyForPack("black-flag.spells"), PACKAGE_FAMILIES["black-flag"]);
+  // An unknown package still resolves one stable family.
+  assert.deepEqual(familyForPack("acme.items"), familyForPack("acme.monsters"));
+
+  // The packs of one package stay inside the family hue...
+  const dnd5ePacks = ["dnd5e.spells", "dnd5e.monsters", "dnd5e.items", "dnd5e.classes", "dnd5e.journals"];
+  const shades = dnd5ePacks.map((packId) => colorForPack(packId));
+  for (const shade of shades) {
+    assert.ok(hueDistance(hueOf(shade), PACKAGE_FAMILIES.dnd5e.hue) <= 13, `${shade} left the dnd5e family`);
+  }
+  // ...while every pack keeps its own shade.
+  assert.equal(new Set(shades).size, dnd5ePacks.length);
+
+  // The same segment in another system belongs to another family.
+  const spells = ["dnd5e.spells", "pf2e.spells", "black-flag.spells"].map((packId) => colorForPack(packId));
+  assert.equal(new Set(spells).size, 3);
 });
 
 test("automatic themes skip the packs that already have a theme", () => {
@@ -513,6 +513,32 @@ function relativeLuminance(color) {
     .map((offset) => Number.parseInt(color.slice(offset, offset + 2), 16) / 255)
     .map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+/**
+ * Compute the hue of a `#rrggbb` color in degrees.
+ * @param {string} color
+ * @returns {number}
+ */
+function hueOf(color) {
+  const [red, green, blue] = [1, 3, 5].map((offset) => Number.parseInt(color.slice(offset, offset + 2), 16) / 255);
+  const max = Math.max(red, green, blue);
+  const delta = max - Math.min(red, green, blue);
+  if (delta === 0) return 0;
+  const sector =
+    max === red ? ((green - blue) / delta) % 6 : max === green ? (blue - red) / delta + 2 : (red - green) / delta + 4;
+  return (sector * 60 + 360) % 360;
+}
+
+/**
+ * Measure the shortest distance between two hues.
+ * @param {number} first
+ * @param {number} second
+ * @returns {number}
+ */
+function hueDistance(first, second) {
+  const difference = Math.abs(first - second) % 360;
+  return Math.min(difference, 360 - difference);
 }
 
 test("the automatic name rules only match whole words", () => {
@@ -557,31 +583,26 @@ test("the automatic name rules only match whole words", () => {
 });
 
 test("the automatic palette keeps a readable relative luminance", () => {
-  const labels = [
-    ["Spells (SRD)", "Item"],
-    ["Monsters (SRD)", "Actor"],
-    ["Features (SRD)", "Item"],
-    ["Subclasses (SRD)", "Item"],
-    ["Classes (SRD)", "Item"],
-    ["Races (SRD)", "Item"],
-    ["Backgrounds (SRD)", "Item"],
-    ["Items (SRD)", "Item"],
-    ["Tables (SRD)", "RollTable"],
-    ["Rules (SRD)", "JournalEntry"],
-    ["Effects (SRD)", "Item"],
-    ["Macros (SRD)", "Macro"],
-    ["Playlists (SRD)", "Playlist"],
-    ["Scenes (SRD)", "Scene"],
-    ["Vehicles (SRD)", "Actor"],
-    ["Currency (SRD)", "Item"],
+  const packages = ["dnd5e", "pf2e", "black-flag", "acme", "my-module"];
+  const segments = [
+    "spells",
+    "monsters",
+    "items",
+    "classes",
+    "journals",
+    "tables",
+    "macros",
+    "conditions",
+    "vehicles",
+    "tradegoods",
   ];
-  const colors = new Set(AUTO_COLORS);
-  labels.forEach(([label, type], index) => {
-    colors.add(autoThemeFor({ id: `acme.pack${index}`, label, type }).colorText);
-  });
+  const colors = new Set();
+  for (const packageId of packages) {
+    for (const segment of segments) colors.add(colorForPack(`${packageId}.${segment}`));
+  }
+  // A wide id sweep covers the lightness steps the per-pack variation can pick.
+  for (let index = 0; index < 60; index += 1) colors.add(colorForPack(`acme.pack${index}`));
 
-  // The three colors used only by a name rule must be covered as well.
-  for (const color of ["#ffe6b3", "#e3bf74", "#ff8a5c"]) assert.ok(colors.has(color), `${color} is missing`);
   for (const color of colors) {
     assert.match(color, /^#[0-9a-f]{6}$/u);
     assert.ok(relativeLuminance(color) >= 0.4, `${color} is too dark for the pack label`);

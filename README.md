@@ -32,17 +32,16 @@ The screenshots below come from a Foundry VTT 14.371 session with the **dnd5e** 
 |        **Opened pack window**         |         **Settings window**          |
 |    ![](./wiki/v14-pack-window.png)    | ![](./wiki/v14-settings-window.png)  |
 
-The automatic theme is enabled by default: it derives a label color and an icon from the pack name. The first three screenshots disable it to show the core directory, three themes registered through the public API and the `applyMinimalCss` layout. The last two show the themed header of an opened pack and the settings window.
+The automatic theme is enabled by default: it derives a label color from the pack id and an icon from the pack name. The first three screenshots disable it to show the core directory, three themes registered through the public API and the `applyMinimalCss` layout. The last two show the themed header of an opened pack and the settings window.
 
 ## Features
 
 - Per-pack banner images, label colors, Font Awesome icons, label backgrounds and font families, applied to the directory entry and to the opened pack window.
 - World settings for banner height, label alignment, source visibility, banner removal and a compact one-line layout.
-- An automatic theme, enabled by default, that derives a label color and an icon from the pack name: spells, monsters, items, tables and journals get their own color, every other pack gets a stable color from its id, and a registered theme always wins. Disabling it restores the core directory.
+- An automatic theme, enabled by default, that derives the label color from the pack id: every pack of a package shares one color family (`dnd5e` gold, `pf2e` crimson, `black-flag` steel blue, any other package a stable hue from its name) and each pack keeps its own slightly different shade, while the icon comes from the pack id segment, the pack name or the document type. A registered theme always wins, and disabling it restores the core directory.
 - Built-in themes for the supported modules listed below.
 - A public API that registers, replaces or removes the themes of another module and repaints the directory without re-rendering it, plus `getTheme(packId)` and a `themesChanged` hook.
 - A settings window that lists the registered themes and the client debug setting.
-- Native Foundry 14 remote queries through `ModuleSocket`, with an opt-in socketlib-style adapter.
 - Optional libWrapper integration with no registered wrappers in a fresh install.
 
 ## Installation

@@ -1,6 +1,6 @@
 # Runtime architecture
 
-The runtime is JavaScript ES modules targeting Foundry VTT 14. Foundry loads the generated `module.js` declared by the manifest. Vite bundles the runtime, compiles Sass, and prepares static resources. The settings application and native query service are ordinary module features; neither needs socketlib or an installed libWrapper module.
+The runtime is JavaScript ES modules targeting Foundry VTT 14. Foundry loads the generated `module.js` declared by the manifest. Vite bundles the runtime, compiles Sass, and prepares static resources. The settings application and the compendium theming are ordinary module features; neither needs socketlib or an installed libWrapper module.
 
 ## Source layout
 
@@ -11,10 +11,8 @@ The runtime is JavaScript ES modules targeting Foundry VTT 14. Foundry loads the
 | `src/scripts/constants.js`                    | Literal `MODULE_ID`, `MODULE_TITLE`, and `MODULE_VERSION`; derived paths and translation keys |
 | `src/scripts/hooks/`                          | Foundry `init`, `setup`, and `ready` handlers                                                 |
 | `src/scripts/api.js`                          | `ModuleApi`, readiness, status, and settings-window access                                    |
-| `src/scripts/module-registry.js`              | API attachment and guarded runtime socket alias                                               |
-| `src/scripts/socket/module-socket.js`         | `ModuleSocket`, backed by native Foundry queries                                              |
-| `src/scripts/socket/handlers.js`              | Named remote actions and their authorization policies                                         |
-| `src/scripts/socket/socketlib-proxy.js`       | Opt-in socketlib-style instance methods over the native service                               |
+| `src/scripts/module-registry.js`              | API attachment on the installed module record                                                 |
+| `src/scripts/features/`                       | Feature modules; `compendium-theming/` owns the theming                                       |
 | `src/scripts/settings.js`                     | Registration and access for the real client debug setting                                     |
 | `src/scripts/handlebars-helpers.js`           | Module-scoped template helper registration during init                                        |
 | `src/scripts/logger.js`                       | Module diagnostics and user-facing error reporting                                            |
@@ -56,104 +54,31 @@ await api.openSettings();
 
 Import `MODULE_ID` from the constants module when writing module source. In a browser console, substitute the literal id from your manifest. Integrations initialized before this module should look up the API from their `ready` hook or observe `MODULE_ID + ".ready"`.
 
-| API member       | Contract                                                                      |
-| ---------------- | ----------------------------------------------------------------------------- |
-| `id`             | Module id                                                                     |
-| `title`          | Module title                                                                  |
-| `version`        | Installed package version, with the literal source constant as fallback       |
-| `ready`          | Whether initialization completed successfully                                 |
-| `status`         | `initializing`, `ready`, or `failed`                                          |
-| `error`          | Preserved initialization error, or `null`                                     |
-| `whenReady`      | Promise resolving to the API or rejecting with the initialization failure     |
-| `open()`         | Wait for readiness and render the settings application                        |
-| `openSettings()` | Alias for `open()`                                                            |
-| `getStatus()`    | Read-only status snapshot                                                     |
-| `socket`         | Canonical `ModuleSocket` service; present from init, inactive until readiness |
+| API member              | Contract                                                                  |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `id`                    | Module id                                                                 |
+| `title`                 | Module title                                                              |
+| `version`               | Installed package version, with the literal source constant as fallback   |
+| `ready`                 | Whether initialization completed successfully                             |
+| `status`                | `initializing`, `ready`, or `failed`                                      |
+| `error`                 | Preserved initialization error, or `null`                                 |
+| `whenReady`             | Promise resolving to the API or rejecting with the initialization failure |
+| `open()`                | Wait for readiness and render the settings application                    |
+| `openSettings()`        | Alias for `open()`                                                        |
+| `getStatus()`           | Read-only status snapshot                                                 |
+| `getTheme(packId)`      | Theme resolved for one pack, or `null`                                    |
+| `getThemes()`           | Themes registered for this world                                          |
+| `addModule(id, themes)` | Store the themes owned by another module and repaint                      |
+| `removeModule(id)`      | Remove the themes owned by another module and repaint                     |
+| `refresh()`             | Re-apply the stored themes to the rendered interface                      |
 
-`getStatus()` returns `{ id, title, version, ready, status, socketActive, socketProvider }`. The provider is `"foundry"` while the service is active and `null` otherwise.
+`getStatus()` returns `{ id, title, version, ready, status }`.
 
 Concurrent opening calls share the same in-flight operation and application instance. Rendering failures permit a later opening attempt; initialization failures remain failures for that page session. Startup errors are reported, and the readiness promise retains the original rejection.
 
-## Public socket access
+## Compendium theming
 
-Use **`game.modules.get(MODULE_ID).api.socket`** as the canonical service path. After readiness, while the service is active, the public convenience alias is **`game.modules.get(MODULE_ID).socket`**. Both refer to the same service instance.
-
-```js
-const module = game.modules.get(MODULE_ID);
-const api = module.api;
-await api.whenReady;
-
-const socket = api.socket;
-const runtimeAlias = game.modules.get(MODULE_ID).socket;
-console.assert(runtimeAlias === socket && socket.active);
-
-const gmStatus = await socket.executeAsGM("getStatus", {}, { timeout: 5000 });
-console.log(gmStatus);
-```
-
-Foundry's `module.socket` field is also the core manifest flag. The source manifest keeps `"socket": true` as a boolean. The registry helper installs the runtime alias only when it finds an independent writable boolean property and confirms that `module.toObject(true).socket` and `module.toJSON().socket` remain boolean. It restores the original property if serialization changes and refuses unknown accessors.
-
-This guard is a deliberate compatibility check, not evidence of completed Foundry runtime verification. Test the alias and manifest serialization on the actual supported build. The service uses native query APIs; enabling the raw module socket namespace in the manifest does not make raw messages part of this service.
-
-## Native query contract
-
-`ModuleSocket` is an original adapter over [CONFIG.queries](https://foundryvtt.com/api/v14/variables/CONFIG.queries.html), [User.query](https://foundryvtt.com/api/v14/classes/foundry.documents.User.html#query), and [User.queryMany](https://foundryvtt.com/api/v14/classes/foundry.documents.User.html#queryMany). It uses core request handling and timeouts.
-
-Register each action on every client during `init`:
-
-```js
-moduleSocket.register(
-    "readSummary",
-    async (payload, { user }) => ({ requesterId: user.id, requested: payload.label }),
-    {
-        authorize: (user, payload) => user.active && typeof payload.label === "string",
-    },
-);
-```
-
-The service prefixes the action with `MODULE_ID + "."`. Action names start with a letter and contain only letters, digits, underscores, or hyphens. Duplicate or conflicting registrations are refused. Repeating the same registration is safe only when its handler, policy, and registry entry are unchanged.
-
-The handler receives `(payload, { user })`. The authorization function receives `(user, payload)` and may be asynchronous; it must resolve to exactly `true`. Omitting it permits GM callers only. The base module registers only `getStatus`, with an explicit policy allowing active users to read its status. It registers that operation separately on the native and compatibility interfaces.
-
-The service resolves the caller from core's query context back to the canonical active User in `game.users`. A claimed user id inside the payload never replaces that caller. Feature handlers must still validate operation-specific fields, ownership, and permissions before making changes. The current caller also needs the core [QUERY_USER permission](https://foundryvtt.com/api/v14/variables/CONST.USER_PERMISSIONS.html).
-
-Payloads must be JSON objects or arrays, without cycles or class instances. Return a JSON value from the handler; use `null` when there is no result. Document instances, functions, undefined values, and Error objects are not serializable service results.
-
-| Method                                                         | Behavior                                                                          |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `executeAsUser(action, userId, payload = {}, options = {})`    | Query one active user and return its result                                       |
-| `executeAsGM(action, payload = {}, options = {})`              | Query the one user selected by `game.users.activeGM`; fail when none is available |
-| `executeForUsers(action, userIds, payload = {}, options = {})` | Query a unique set of active users; duplicate ids are queried once                |
-| `executeForEveryone(action, payload = {}, options = {})`       | Query all active users, including the current user                                |
-| `executeForOthers(action, payload = {}, options = {})`         | Query active users other than the current user                                    |
-
-`options.timeout` is a positive finite duration in milliseconds; the service default is 10,000 ms. Self-targeted calls use the same native query path and authorization checks. Unknown or inactive targets fail explicitly.
-
-Multi-user methods return core's `Map<User, PromiseSettledResult>` unchanged. Inspect each outcome:
-
-```js
-const results = await api.socket.executeForEveryone("getStatus");
-for (const [user, outcome] of results) {
-    if (outcome.status === "fulfilled") console.log(user.name, outcome.value);
-    else console.warn(user.name, outcome.reason);
-}
-```
-
-These calls collect settled outcomes; they do not promise socketlib's fire-and-forget broadcast semantics. Errors propagate through core's promises or individual settled results. There are no automatic retries or alternate transports. A timeout is not a safe signal to repeat a write: the remote action may already have run. Define an explicit idempotency policy before adding retries to a mutating feature.
-
-Socketlib remains useful for projects with different compatibility or API requirements. Its [current README](https://github.com/farling42/foundryvtt-socketlib/blob/develop/README.md) recommends considering native queries on Foundry 14+, and its [official package](https://foundryvtt.com/packages/socketlib) declares Foundry 14 compatibility. This starter has no socketlib dependency, fallback, or copied socketlib implementation.
-
-## Opt-in SocketlibProxy
-
-`ModuleSocket.compat` lazily creates and caches a `SocketlibProxy` backed by that service. Register compatibility handlers on every client inside `registerSocketHandlers` during init, then wait for `api.whenReady` before executing them. The starter registers its read-only `getStatus` operation on both interfaces during init, so both share the same readiness and lifetime.
-
-After readiness, **`game.modules.get(MODULE_ID).socket.compat`** and **`game.modules.get(MODULE_ID).api.socket.compat`** refer to the same proxy. Its `active` and `provider` getters reflect the native service. It introduces no independent transport or socketlib readiness event.
-
-The proxy's calls use variadic handler arguments. `executeAsGM` and `executeAsUser` await and return the result; `undefined` results are preserved. The `executeFor*` methods resolve after initiating native fan-out, including self-targeted queries, without awaiting remote handlers. Later failures go to an error reporter, with `logger.error` as the default. Use the unchanged native API when the caller needs per-user settled outcomes or explicit per-call timeout options.
-
-Registration defaults to GM caller authorization. An explicit `authorize(user, ...args)` policy can permit other callers and must resolve to exactly `true`. Ordinary function handlers receive a frozen `this.socketdata.userId` from the canonical core caller; arrow functions retain lexical `this`. QUERY_USER, JSON serialization, native timeouts, and operation-specific permission checks still apply.
-
-The [socketlib migration guide](socketlib-migration.md) lists the supported instance methods, handler-reference lookup, recipient selection, lifecycle helpers, and error behavior. This is an original API adapter, not a replacement for every socketlib integration or its global API.
+The theming lives in `src/scripts/features/compendium-theming/`: `hooks.js` registers the render hooks, `dom.js` paints the directory and `theme-store.js` persists the registered themes in a world setting. Theme changes reach every client through that setting, so the module opens no socket channel and registers no remote action.
 
 ## Settings application, localization, and styles
 
@@ -195,13 +120,13 @@ Use a licensed Foundry installation and a disposable world. Record the exact Fou
 
 1. Install the built ZIP or link the build, enable the module, and reload. Confirm clean initialization with a GM and player client.
 2. Retrieve `game.modules.get(MODULE_ID).api`, await `whenReady`, and check its identity, ready status, and `getStatus()` snapshot.
-3. Confirm that `game.modules.get(MODULE_ID).socket` is the active `api.socket` instance. Check that both `toObject(true).socket` and `toJSON().socket` still equal the manifest's boolean. Exercise Foundry's module management and serialization paths.
-4. Open the settings window with both public opening methods. Toggle debug, close, reopen, and reload. Confirm persistence for that client, correct localization, and unchanged global hook debugging.
-5. Call `Promise.all([api.open(), api.openSettings()])` and confirm a single application instance and no duplicate listeners.
-6. Exercise `getStatus` against one user, the active GM, everyone, and others. Inspect each multi-user outcome. Check behavior with QUERY_USER allowed and denied, no active GM, a disconnected target, and a timeout.
-7. For any new mutating action, verify that unauthorized callers are rejected before changes occur, including a payload containing a false caller id. Test its actual feature-specific ownership policy.
-8. Rename a test copy through the three identity files, rebuild, and verify translated keys, style scoping, template paths, API identity, and query names. Test translation/style changes in watch and hot mode.
+3. Confirm that the automatic themes paint the compendium directory on both clients, then disable `autoTheme` and confirm the core look returns on both.
+4. Register a theme through `addModule` and confirm both clients repaint without re-rendering: the scroll position, the focused element and the expanded folders survive. Check that `getTheme` returns it and that `themesChanged` fires.
+5. Call `removeModule` and confirm the core look comes back on both clients.
+6. Open the settings window with both public opening methods. Toggle debug, close, reopen, and reload. Confirm persistence for that client, correct localization, and unchanged global hook debugging.
+7. Call `Promise.all([api.open(), api.openSettings()])` and confirm a single application instance and no duplicate listeners.
+8. Rename a test copy through the three identity files, rebuild, and verify translated keys, style scoping, template paths, and API identity. Test translation/style changes in watch and hot mode.
 9. If a feature adds a wrapper, test real libWrapper and each supported fallback scenario explicitly.
-10. If using `.compat`, check the same proxy through both public paths, result-returning `getStatus` calls, current-GM selection, and broadcasts with a GM and player. Confirm that awaiting a broadcast does not await any recipient, that failed recipients reach the error reporter, and that canonical caller authorization also applies to self-targets. Follow the migration guide's [runtime checklist](socketlib-migration.md#runtime-validation).
+10. Confirm that the module opens no socket channel: `game.modules.get(MODULE_ID).socket` stays the manifest boolean and no remote action is registered.
 
-Controlled Node tests do not establish real Foundry socket delivery, caller context, rendering, browser timeouts, multiplayer behavior, or runtime alias compatibility. Complete those checks on the installed package.
+Controlled Node tests do not establish real Foundry rendering, browser behavior, multiplayer synchronization, or installed-package compatibility. Complete those checks on the installed package.

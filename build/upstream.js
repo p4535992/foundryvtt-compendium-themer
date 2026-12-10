@@ -47,9 +47,6 @@ const ALLOWED_FILES = new Set([
   "src/scripts/logger.js",
   "src/scripts/module-registry.js",
   "src/scripts/settings.js",
-  "src/scripts/socket/handlers.js",
-  "src/scripts/socket/module-socket.js",
-  "src/scripts/socket/socketlib-proxy.js",
   "src/scripts/types.js",
   "src/scripts/wrappers.js",
   "src/templates/module-settings.hbs",
@@ -58,7 +55,6 @@ const ALLOWED_FILES = new Set([
   "vite.config.js",
   "wiki/api.md",
   "wiki/development.md",
-  "wiki/socketlib-migration.md",
 ]);
 
 /**

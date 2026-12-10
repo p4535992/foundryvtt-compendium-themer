@@ -41,7 +41,7 @@
     "systems": [],
     "requires": []
   },
-  "socket": true,
+  "socket": false,
   "library": false,
   "flags": {
     "hotReload": {

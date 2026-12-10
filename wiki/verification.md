@@ -2,14 +2,13 @@
 
 ## Version 14.0.0
 
-Version 14.0.0 adds the ModuleApi readiness and settings contract, explicit identity constants, native Foundry 14 queries, and the opt-in SocketlibProxy. Development dependencies are pinned in package.json and resolved in the committed package-lock.json; use npm ci for reproducible installations.
+Version 14.0.0 adds the ModuleApi readiness and settings contract, explicit identity constants, and the compendium theming with its automatic themes. Development dependencies are pinned in package.json and resolved in the committed package-lock.json; use npm ci for reproducible installations.
 
 The validation gates for this release include:
 
 - ESLint for JavaScript and a source-contract check for JSON, the three identity files, literal constants, version equality, and the placeholder translation layout.
 - Prettier formatting checks using the repository's configuration.
-- Behavioral tests with the built-in Node test runner for API readiness, native query registration, caller authorization, per-user results, guarded socket alias serialization, and targeted identity changes.
-- Compatibility-proxy tests for instance-method signatures, handler registration and ownership, variadic arguments, return values, recipient selection, and background broadcast errors.
+- Behavioral tests with the built-in Node test runner for API readiness, settings registration, the theming hooks, the theme store, the automatic themes, and targeted identity changes.
 - Release tests for tag creation, stable and prerelease policies, interrupted uploads, draft recovery, and publication guards.
 - A production Vite build and distribution validation, including structural language namespaces, injected Sass identity, and reusable settings resources.
 - An isolated release build, exact-tag manifest validation, ZIP layout and checksum checks, and byte-for-byte comparison of both manifest copies.
@@ -17,10 +16,6 @@ The validation gates for this release include:
 Publication uses the explicit version entered in the Create Release workflow and requires its exact dated changelog entry. Source manifest, package, and literal MODULE_VERSION remain synchronized for development builds; release packaging stamps the selected version only into generated artifacts. Tags use strict, unprefixed SemVer. The stable channel rejects prerelease suffixes; the prerelease channel requires one.
 
 Run `npm run check` before preparing a release. It builds the module, compiles declared source packs in a temporary directory, and verifies the combined distribution. The check leaves development compendiums in place. The GitHub Check workflow uses the same command. The Create Release workflow repeats these checks for both channels and verifies the uploaded module.json and module.zip before publishing the release.
-
-The `SocketlibProxy` tests exercise cached access and shared readiness, registration ownership, handler names and function-reference lookup, strict caller authorization, frozen sender context, variadic JSON arguments, and preservation of `undefined` results. They also cover current-GM selection, recipient filtering without input mutation, broadcasts that do not await handlers, background error reporting, and lifecycle cleanup.
-
-These controlled tests validate the adapter contract without emulating all socketlib behavior or establishing real Foundry delivery. The native payload/options API and per-user result map remain separate from compatibility broadcasts. Use the [migration guide](socketlib-migration.md) when choosing the interface and interpreting its promises.
 
 ## Published releases
 
@@ -38,17 +33,18 @@ The launcher selected the configured Node entry point and user data directory. F
 
 On 2026-12-02, the production build loaded in a licensed Foundry 14.371 world running D&D5e 6.1.2 with separate GM and player browser sessions. Both clients reached API readiness. The loaded manifest reported `minimum`, `verified` and `maximum` as `"14"`.
 
-The player opened and closed the settings window, received the correct module status from the GM through the native socket and the positional adapter, and received successful results from both connected users in a native broadcast. The service rejected a GM-only action from the player and a query to an unknown user ID. The runtime socket alias matched the API service and both manifest serializers preserved the true socket flag. No uncaught browser errors were observed during these checks.
+The player opened and closed the settings window and read the module status from the API. The module opened no socket channel and registered no remote action, because a theme change is a world setting that Foundry delivers to every client. No uncaught browser errors were observed during these checks.
 
-Repeat the [runtime smoke tests](runtime.md) and [adapter checks](socketlib-migration.md#runtime-validation) after changing the template in a derived module. The runtime result above covers the named scenarios on build 14.371.
+Repeat the [runtime smoke tests](runtime.md) after changing the template in a derived module. The runtime result above covers the named scenarios on build 14.371.
 
 ## Compendium theming on Foundry 14.371
 
-On 2026-12-09, the production build was validated in the licensed Foundry 14.371 laboratory world running D&D5e 6.1.2, with separate Gamemaster and PLAYER browser sessions. `npm run check` passed first: 152 behavioral tests, the TypeScript declaration consumer, TypeDoc, and 29 verified distribution files.
+On 2026-12-10, the production build was validated in the licensed Foundry 14.371 laboratory world running D&D5e 6.1.2, with separate Gamemaster and PLAYER browser sessions. `npm run check` passed first: 105 behavioral tests, the TypeScript declaration consumer, TypeDoc, and 30 verified distribution files.
 
-The seven laboratory scenarios then passed in one run, in about 76 seconds, with `status: passed` and no page errors:
+The seven laboratory scenarios then passed in one run, in about 84 seconds, with `status: passed` and no page errors:
 
-- The automatic theme is registered with a `true` default, a world scope, `config: true` and GM restriction; disabling it restores the core directory and enabling it derives a color and an icon from the pack name.
+- The automatic theme is registered with a `true` default, a world scope, `config: true` and GM restriction; disabling it restores the core directory and enabling it derives a color from the pack id family and an icon from the pack name.
+- The module opens no socket channel: the manifest flag stays `false`, the API exposes no `socket` member and `getStatus()` reports no socket field.
 - A theme registered through the public API wins over the derived one, the derived color is stable across `refresh()`, and the setting is restored to its previous value.
 - A registered theme restyles the directory entry and the pack window header; changing it and then removing it repaints the captured entry and the still-open window without replacing the DOM node, and the entry returns to its previous color, banner and icon.
 - `getTheme` resolves the registered theme, returns `null` for an unknown pack and for an invalid reference, and stops resolving a removed theme; `compendium-themer.themesChanged` announces both the addition and the removal.

@@ -23,7 +23,7 @@ Source translation JSON uses `__MODULE_ID__` as its root key. `build/identity.js
 
 The package entry is `main: "module.js"`, and package license metadata is `"SEE LICENSE IN LICENSE"`. Foundry loads the entry listed in `esmodules`. The distribution includes the [project license](../LICENSE) and the [license notices in the README](../README.md#license).
 
-The source manifest retains its boolean `"socket": true`. The runtime convenience alias at `game.modules.get(MODULE_ID).socket` must not become a manifest value. The native query service is canonically available at `game.modules.get(MODULE_ID).api.socket`; see [runtime](runtime.md) for the guarded alias and serialization checks.
+The source manifest declares `"socket": false`: a theme change is a world setting that Foundry delivers to every client, so the module opens no socket channel and registers no remote action. See [runtime](runtime.md) for the theming hooks.
 
 ## Configuration file map
 

@@ -5,20 +5,22 @@
 
 /** @import { ModuleApi } from "../../.generated/types/src/scripts/api.js" */
 
-/** Read diagnostics and dispatch a native query once the module is ready.
+/** Read diagnostics and register a theme once the module is ready.
  * @param {ModuleApi} api - The registered module API.
  */
 export async function checkConsumer(api) {
   const ready = await api.whenReady;
   /** @type {boolean} */
-  const active = ready.getStatus().socketActive;
-  const status = await ready.socket.executeAsGM("getStatus");
+  const active = ready.ready;
   /** @type {string} */
-  const version = status.version;
-  await ready.socket.compat.executeForUsers("getStatus", ["user-id"]);
-  // @ts-expect-error Native recipients have string IDs.
-  await ready.socket.executeAsUser("getStatus", 17);
-  // @ts-expect-error Native payloads must be JSON objects or arrays.
-  await ready.socket.executeAsGM("getStatus", true);
-  return { active, version };
+  const version = ready.getStatus().version;
+  const theme = ready.getTheme("dnd5e.spells");
+  await ready.addModule("acme", { dataPack: "dnd5e.spells", colorText: "#c9a6ff" });
+  await ready.removeModule("acme");
+  ready.refresh();
+  // @ts-expect-error A pack reference is a string.
+  ready.getTheme(17);
+  // @ts-expect-error A theme requires its pack reference.
+  await ready.addModule("acme", { colorText: "#c9a6ff" });
+  return { active, version, theme };
 }

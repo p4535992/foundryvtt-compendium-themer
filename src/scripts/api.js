@@ -12,10 +12,9 @@ import {
   getThemes as readThemes,
   removeModuleTheme,
 } from "./features/compendium-theming/theme-store.js";
-import { moduleSocket } from "./socket/module-socket.js";
 
 /**
- * Expose module readiness, configuration and the query service.
+ * Expose module readiness, configuration and the compendium themes.
  */
 export class ModuleApi {
   #status = "initializing";
@@ -25,15 +24,13 @@ export class ModuleApi {
   #rejectReady;
   #opening = null;
   #openApplication;
-  #socket;
 
   /**
    * Create the lifecycle controller and its readiness promise.
-   * @param {{openApplication?: () => Promise<SettingsView>, socket?: typeof moduleSocket}} [options]
+   * @param {{openApplication?: () => Promise<SettingsView>}} [options]
    */
-  constructor({ openApplication = openModuleSettings, socket = moduleSocket } = {}) {
+  constructor({ openApplication = openModuleSettings } = {}) {
     this.#openApplication = openApplication;
-    this.#socket = socket;
     this.#whenReady = new Promise((resolve, reject) => {
       this.#resolveReady = resolve;
       this.#rejectReady = reject;
@@ -99,14 +96,6 @@ export class ModuleApi {
   }
 
   /**
-   * The shared native Foundry query service.
-   * @returns {typeof moduleSocket}
-   */
-  get socket() {
-    return this.#socket;
-  }
-
-  /**
    * Read serializable diagnostics for this client.
    * @returns {ModuleStatus}
    */
@@ -117,8 +106,6 @@ export class ModuleApi {
       version: this.version,
       ready: this.ready,
       status: this.status,
-      socketActive: this.#socket?.active ?? false,
-      socketProvider: this.#socket?.active ? this.#socket.provider : null,
     };
   }
 
