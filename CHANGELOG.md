@@ -4,17 +4,6 @@ All notable changes to this module are documented in this file. Group entries un
 
 ## [Unreleased]
 
-### Added
-
-- An icon picker in the folder theme window: it searches the Font Awesome icons the client already loaded, so it needs no network call, no extra dependency and no stylesheet of its own, and it writes the chosen classes into the `iconText` field. The tiles follow the style select (`solid`, `regular`, `brands`), the stored icon is highlighted, and the row icon follows the field while it is edited.
-- A color swatch beside the label background field, and the font families installed in the client as suggestions for the font family field.
-- A folder button beside the banner list of every folder row: it opens the Foundry file picker in selection mode (`allowUpload: false`), so any image the client can already serve is chosen without copying it into the world folder, and the chosen path joins the list.
-
-### Changed
-
-- The folder theme window keeps every field editable by hand: the pickers write into the text fields, so a class, a CSS color or a font stack outside the offered lists still works.
-- The label background swatch follows a hex color typed in the field, `#rgb` included, and leaves the swatch untouched for any other CSS background.
-
 ## [14.0.0] - 2026-12-10
 
 ### Added
@@ -28,11 +17,14 @@ All notable changes to this module are documented in this file. Group entries un
 - An `autoTheme` world setting, enabled by default, that derives the label color from the pack id: every pack of a package shares one hue and each pack keeps its own slightly different shade, while the icon comes from the pack id segment, the pack name or the document type. A registered theme always wins, and disabling it restores the core directory on every client.
 - An `autoThemeHue` world setting (`-1` by default) and an `autoThemeSaturation` world setting (`60` by default) that tune the derived palette: `-1` spreads the installed packages over the color wheel, any other value forces that hue on every pack.
 - Per-folder themes: an icon, a color, a banner, a label background and a font family registered on a compendium folder and applied to every pack inside it, subfolders included. The theme is stored on the `Folder` document under the `compendium-themer.theme` flag, so it travels with the world; a blank field keeps the folder color or the automatic palette, and a theme registered for one exact pack still wins.
-- A folder theme window, opened from the settings window or with `openFolderThemes()`, that lists the compendium folders and the banner images available to them: the three neutral banners shipped in `assets/folders` and the ones placed in `worlds/<world>/compendium-themer/folders`, which the window rescans on request. The window uploads no file, so a custom banner is added to that folder or through `setFolderTheme()`, and each folder takes two lines: its name with the save and clear buttons, then the five fields under a single legend.
+- A folder theme window, opened from the settings window or with `openFolderThemes()`, that lists the compendium folders and the banner images available to them: the three neutral banners shipped in `assets/folders` and the ones placed in `worlds/<world>/compendium-themer/folders`, which the window rescans on request. The window uploads no file: a custom banner is chosen with the file picker, added to that folder, or set with `setFolderTheme()`, and each folder takes two lines: its name with the save and clear buttons, then the five fields under a single legend.
 - The public `getFolderThemes()`, `getFolderTheme(folderId)`, `setFolderTheme(folderId, theme)` and `removeFolderTheme(folderId)` methods, plus a `compendium-themer.folderThemesChanged` hook.
 - A `Hide Compendium Backgrounds` world setting, enabled by default, that hides the banner image of every compendium pack while keeping the label, the icon and the source footer, plus a `Show backgrounds` / `Hide backgrounds` toggle in the settings window.
 - Three banner values that a compendium folder theme can store instead of an image path: `Default (world setting)` follows the world setting, `No banner` removes the background and `Core banner` restores the image shipped with the pack, so a single folder can override the world default.
 - An Italian translation of the settings, the settings window and the reset dialog.
+- An icon picker in the folder theme window: it searches the Font Awesome icons the client already loaded, so it needs no network call, no extra dependency and no stylesheet of its own, and it writes the chosen classes into the `iconText` field. The tiles follow the style select (`solid`, `regular`, `brands`), the stored icon is highlighted, and the row icon follows the field while it is edited.
+- A color swatch beside the label background field, and the font families installed in the client as suggestions for the font family field.
+- A folder button beside the banner list of every folder row: it opens the Foundry file picker in selection mode (`allowUpload: false`), so any image the client can already serve is chosen without copying it into the world folder, and the chosen path joins the list.
 
 ### Changed
 
@@ -53,6 +45,8 @@ All notable changes to this module are documented in this file. Group entries un
 - The automatic color now comes from the pack id instead of the pack name, so the packs listed under one package read as shades of one color instead of unrelated colors, and the `dnd5e`, `pf2e` and `black-flag` systems no longer share one color per category.
 - The automatic palette no longer hardcodes a color per game system: the installed packages are spread over 24 hue buckets with deterministic collision probing, so two systems never share a hue, and a colored compendium folder now drives the hue of the packs it contains.
 - A themed label background no longer lowers the opacity of the label, so the pack name keeps its contrast over a dark banner.
+- The folder theme window keeps every field editable by hand: the pickers write into the text fields, so a class, a CSS color or a font stack outside the offered lists still works.
+- The label background swatch follows a hex color typed in the field, `#rgb` included, and leaves the swatch untouched for any other CSS background.
 
 ### Removed
 
