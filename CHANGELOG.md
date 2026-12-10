@@ -1,12 +1,14 @@
 # Changelog
 
-All notable changes to this module are documented in this file. Group entries under `Unreleased` and move them into a dated heading, such as `## [14.0.0] - 2026-12-09`, when a release is prepared.
+All notable changes to this module are documented in this file. Group entries under `Unreleased` and move them into a dated heading, such as `## [14.0.1] - YYYY-MM-DD`, when a release is prepared.
 
 ## [Unreleased]
 
+## [14.0.0] - 2026-12-10
+
 ### Added
 
-- Support for Foundry Virtual Tabletop 13 and 14 through `ApplicationV2` render hooks (`renderCompendiumDirectory` and `renderCompendium`) instead of the removed `renderSidebarTab` hook.
+- Support for Foundry Virtual Tabletop 14 through `ApplicationV2` render hooks (`renderCompendiumDirectory` and `renderCompendium`) instead of the removed `renderSidebarTab` hook.
 - A public `refresh()` method that re-applies the stored themes to the rendered interface.
 - A public `getTheme(packId)` method that resolves the theme applied to one pack, including the automatic theme derived from its name.
 - A `compendium-themer.themesChanged` hook, announced when `addModule` or `removeModule` changes the stored theme set.
@@ -17,6 +19,7 @@ All notable changes to this module are documented in this file. Group entries un
 
 ### Changed
 
+- The manifest now requires Foundry 14 (`minimum`, `verified` and `maximum` are `"14"`), so the module no longer loads on Foundry 13.
 - The project now uses the [Foundry VTT Module Template](https://github.com/p4535992/foundryvtt-module-template) toolchain: Vite 8, ESLint flat config, Prettier, TypeScript declaration checks, TypeDoc, Node's test runner and the template release workflows.
 - The module id, title and version are authored only in `src/module.json`, `package.json` and `src/scripts/constants.js`; paths, translation keys and style scoping derive from them.
 - Translations moved from `src/languages/*.json` to `src/lang/*.json` and now use the `__MODULE_ID__` root, which the build replaces with the module id.
@@ -39,9 +42,9 @@ All notable changes to this module are documented in this file. Group entries un
 ### Fixed
 
 - Theme selectors are built only from validated `data-pack` values, so a malformed pack reference can no longer break the directory rendering.
-- The directory banner now replaces the image `src` rendered by Foundry 13 and 14 instead of the legacy lazy `data-src`, so a theme banner is actually visible.
-- The opened pack window is themed from its rendered collection, because Foundry 13 and 14 do not expose the pack reference as a `data-pack` attribute on the window element.
-- Label alignment now sets the `justify-content` of the pack label, which is the element Foundry 13 and 14 position over the banner; the previous `align-items` value had no effect on that markup.
+- The directory banner now replaces the image `src` rendered by Foundry 14 instead of the legacy lazy `data-src`, so a theme banner is actually visible.
+- The opened pack window is themed from its rendered collection, because Foundry 14 does not expose the pack reference as a `data-pack` attribute on the window element.
+- Label alignment now sets the `justify-content` of the pack label, which is the element Foundry 14 positions over the banner; the previous `align-items` value had no effect on that markup.
 - An empty `iconText` keeps the icon chosen by the core instead of removing it.
 - Adding or removing a theme repaints the compendium directory on every client, including the player sessions that receive the world setting, and a removed theme leaves no inline style behind.
 - A theme change now also repaints the pack windows that are already open, which the directory pass cannot reach.

@@ -18,7 +18,7 @@
 
 Compendium Themer styles the compendium directory so a large library stays readable: every pack can carry a banner image, a label color, a Font Awesome icon, a label background and its own font family.
 
-The module targets **Foundry VTT 14** and keeps working on **Foundry VTT 13** through the same `ApplicationV2` hooks. The current version is **14.0.0**.
+The module requires **Foundry VTT 14**: the manifest declares `minimum`, `verified` and `maximum` as `"14"`, because the render hooks, the native queries and the socket API are the ones shipped with that generation. The current version is **14.0.0**.
 
 ## Screenshots
 
@@ -54,7 +54,7 @@ To install this module manually:
 1. Inside the Foundry "Configuration and Setup" screen, click "Add-on Modules"
 2. Click "Install Module"
 3. In the "Manifest URL" field, paste the following url:
-   `https://raw.githubusercontent.com/p4535992/foundryvtt-compendium-themer/master/src/module.json`
+   `https://raw.githubusercontent.com/p4535992/foundryvtt-compendium-themer/main/src/module.json`
 4. Click 'Install' and wait for installation to complete
 5. Don't forget to enable the module in game using the "Manage Module" button
 

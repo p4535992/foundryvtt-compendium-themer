@@ -1,8 +1,8 @@
 # Verification
 
-## Version 14.1.0
+## Version 14.0.0
 
-Version 14.1.0 adds the ModuleApi readiness and settings contract, explicit identity constants, native Foundry 14 queries, and the opt-in SocketlibProxy. Development dependencies are pinned in package.json and resolved in the committed package-lock.json; use npm ci for reproducible installations.
+Version 14.0.0 adds the ModuleApi readiness and settings contract, explicit identity constants, native Foundry 14 queries, and the opt-in SocketlibProxy. Development dependencies are pinned in package.json and resolved in the committed package-lock.json; use npm ci for reproducible installations.
 
 The validation gates for this release include:
 
@@ -22,11 +22,11 @@ The `SocketlibProxy` tests exercise cached access and shared readiness, registra
 
 These controlled tests validate the adapter contract without emulating all socketlib behavior or establishing real Foundry delivery. The native payload/options API and per-user result map remain separate from compatibility broadcasts. Use the [migration guide](socketlib-migration.md) when choosing the interface and interpreting its promises.
 
-## Version 14.0.0: historical baseline
+## Published releases
 
-The initial release was published on 2026-11-19 under the legacy tag `v14.0.0`, from commit `f1b35fb1f6bf8e0fc3de3ef062766b5f71565558`. Its tag and published assets remain the historical record. The first release was prepared with Node.js 24.22.3 and npm 11.9.0.
+The tags in this repository are `1.0.0` to `1.0.6` and `12.0.0`, all unprefixed; no 14.x release existed when the 14.0.0 artifacts were prepared. The checks above therefore describe that first Foundry 14 build, and they do not verify the older 12.0.0 artifact.
 
-The current API, identity, native-query, and compatibility-proxy checks above describe the 14.1.0 release scope; they do not retroactively verify those features in the original 14.0.0 artifact. Current publication uses unprefixed tags, beginning with `14.1.0`, and preserves the original prefixed tag.
+The 14.0.0 artifacts use the Node.js 24 line and npm 11.9.0 declared in package.json. Confirm the published tags with `git ls-remote --tags origin` before documenting a release as published.
 
 ## Build tools on Foundry 14.371
 
