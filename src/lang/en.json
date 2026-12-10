@@ -35,6 +35,14 @@
         "Name": "Automatic colors and icons",
         "Hint": "Enabled by default: packs without a registered theme get a label color and an icon derived from their name, so spells, monsters, items, tables and journals use their own color and every other pack gets a stable color from its id. A registered theme always wins. Disable it to restore the core directory."
       },
+      "AutoThemeHue": {
+        "Name": "Automatic color hue",
+        "Hint": "Leave it at -1 to spread the installed packages over the color wheel and to follow a colored compendium folder; set a value between 0 and 360 to force that hue on every pack. A colored compendium folder still wins over a forced hue."
+      },
+      "AutoThemeSaturation": {
+        "Name": "Automatic color saturation",
+        "Hint": "Saturation of the derived label colors, as a percentage. 0 produces greys; the default is 60. A colored compendium folder keeps its own saturation."
+      },
       "Debug": {
         "Name": "Enable debugging",
         "Label": "Prints debug messages to the console",

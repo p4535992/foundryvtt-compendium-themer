@@ -36,6 +36,8 @@ export function readThemeOptions() {
     }
   };
   const bannerHeight = Number(read("bannerHeight", 70));
+  const autoThemeHue = Number(read("autoThemeHue", -1));
+  const autoThemeSaturation = Number(read("autoThemeSaturation", 60));
   return {
     bannerHeight: Number.isFinite(bannerHeight) && bannerHeight > 0 ? bannerHeight : 70,
     labelAlignment: String(read("labelAlignment", "center")),
@@ -43,6 +45,8 @@ export function readThemeOptions() {
     removeBanners: Boolean(read("removeBanners", false)),
     applyMinimalCss: Boolean(read("applyMinimalCss", false)),
     autoTheme: Boolean(read("autoTheme", true)),
+    autoThemeHue: Number.isFinite(autoThemeHue) ? autoThemeHue : -1,
+    autoThemeSaturation: Number.isFinite(autoThemeSaturation) ? autoThemeSaturation : 60,
   };
 }
 

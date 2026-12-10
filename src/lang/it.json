@@ -35,6 +35,14 @@
         "Name": "Colori e icone automatici",
         "Hint": "Attivo per impostazione predefinita: i compendi senza un tema registrato ricevono un colore dell'etichetta e un'icona derivati dal nome, così incantesimi, mostri, oggetti, tabelle e diari usano un colore proprio e ogni altro compendio riceve un colore stabile dal suo id. Un tema registrato ha sempre la precedenza. Disattivalo per ripristinare la directory standard."
       },
+      "AutoThemeHue": {
+        "Name": "Tonalità dei colori automatici",
+        "Hint": "Lascia -1 per distribuire i package installati sulla ruota dei colori e per seguire il colore della cartella del compendio; imposta un valore tra 0 e 360 per forzare quella tonalità su ogni compendio. Una cartella colorata ha comunque la precedenza sulla tonalità forzata."
+      },
+      "AutoThemeSaturation": {
+        "Name": "Saturazione dei colori automatici",
+        "Hint": "Saturazione dei colori derivati, in percentuale. 0 produce grigi; il valore predefinito è 60. Una cartella colorata mantiene la propria saturazione."
+      },
       "Debug": {
         "Name": "Abilita il debug",
         "Label": "Stampa i messaggi di debug nella console",

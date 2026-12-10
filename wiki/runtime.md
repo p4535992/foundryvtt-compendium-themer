@@ -80,6 +80,14 @@ Concurrent opening calls share the same in-flight operation and application inst
 
 The theming lives in `src/scripts/features/compendium-theming/`: `hooks.js` registers the render hooks, `dom.js` paints the directory and `theme-store.js` persists the registered themes in a world setting. Theme changes reach every client through that setting, so the module opens no socket channel and registers no remote action.
 
+`auto-theme.js` derives the theme of the packs that no module registered. The color follows this order:
+
+1. the color of the compendium folder that contains the pack, walking up to the nearest colored ancestor when the GM set one (`CompendiumCollection#folder`, `Folder#color`);
+2. the hue forced by the `autoThemeHue` world setting, when it is not `-1`;
+3. the hue assigned to the package of the pack.
+
+The package hues are spread over 24 buckets of fifteen degrees by `assignPackageHues`, which probes the next free bucket when two packages collide, so two systems never share a hue and every client derives the same assignment from the same set of packages. The pack id then shifts the hue by a few degrees and picks one of the lightness steps, while the luminance floor keeps every label at or above 0.40. The saturation comes from the folder color when it is used and from the `autoThemeSaturation` world setting otherwise. The icon comes from the pack id segment, then from the name rules, then from the document type.
+
 ## Settings application, localization, and styles
 
 `ModuleSettingsApplication` uses Foundry's [ApplicationV2](https://foundryvtt.com/api/v14/classes/foundry.applications.api.ApplicationV2.html) with `HandlebarsApplicationMixin`. It renders `templates/module-settings.hbs`, shows the module identity and current debug state, and changes the real debug setting through `game.settings`.
@@ -120,7 +128,7 @@ Use a licensed Foundry installation and a disposable world. Record the exact Fou
 
 1. Install the built ZIP or link the build, enable the module, and reload. Confirm clean initialization with a GM and player client.
 2. Retrieve `game.modules.get(MODULE_ID).api`, await `whenReady`, and check its identity, ready status, and `getStatus()` snapshot.
-3. Confirm that the automatic themes paint the compendium directory on both clients, then disable `autoTheme` and confirm the core look returns on both.
+3. Confirm that the automatic themes paint the compendium directory on both clients, then disable `autoTheme` and confirm the core look returns on both. Color a compendium folder and confirm the packs inside follow its hue while the packs outside keep the package hue, then set `autoThemeHue` and `autoThemeSaturation` and confirm every pack follows them.
 4. Register a theme through `addModule` and confirm both clients repaint without re-rendering: the scroll position, the focused element and the expanded folders survive. Check that `getTheme` returns it and that `themesChanged` fires.
 5. Call `removeModule` and confirm the core look comes back on both clients.
 6. Open the settings window with both public opening methods. Toggle debug, close, reopen, and reload. Confirm persistence for that client, correct localization, and unchanged global hook debugging.

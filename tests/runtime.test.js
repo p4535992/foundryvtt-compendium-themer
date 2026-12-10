@@ -15,11 +15,13 @@ import { getLibWrapper, LibWrapperFallback } from "../src/scripts/lib/libwrapper
 import { configureLogging, reportError } from "../src/scripts/logger.js";
 import {
   AUTO_THEME_GROUP,
-  PACKAGE_FAMILIES,
+  assignPackageHues,
   autoThemeFor,
   collectAutoThemes,
   colorForPack,
-  familyForPack,
+  folderColorOf,
+  paletteForPack,
+  parseColor,
   withAutoThemes,
 } from "../src/scripts/features/compendium-theming/auto-theme.js";
 import { indexThemes } from "../src/scripts/features/compendium-theming/dom.js";
@@ -98,6 +100,8 @@ test("lifecycle exposes the public API after services are ready", async (t) => {
       "labelAlignment",
       "applyMinimalCss",
       "autoTheme",
+      "autoThemeHue",
+      "autoThemeSaturation",
       "debug",
     ],
   );
@@ -456,25 +460,101 @@ test("automatic themes derive a color from the pack id and an icon from the name
   assert.equal(colorForPack("acme.unknown"), colorForPack("acme.unknown"));
 });
 
-test("the pack id selects the color family and its per-pack shade", () => {
-  assert.deepEqual(familyForPack("dnd5e.spells"), PACKAGE_FAMILIES.dnd5e);
-  assert.deepEqual(familyForPack("pf2e.bestiary"), PACKAGE_FAMILIES.pf2e);
-  assert.deepEqual(familyForPack("black-flag.spells"), PACKAGE_FAMILIES["black-flag"]);
-  // An unknown package still resolves one stable family.
-  assert.deepEqual(familyForPack("acme.items"), familyForPack("acme.monsters"));
+test("the installed packages get distinct hues and their packs keep a shade", () => {
+  const packages = [
+    "dnd5e",
+    "pf2e",
+    "black-flag",
+    "acme",
+    "my-module",
+    "CoC7",
+    "daggerheart",
+    "twodsix",
+    "gurps",
+    "wfrp4e",
+    "projectfu",
+    "forbidden-lands",
+  ];
+  const hues = assignPackageHues(packages);
+  assert.equal(hues.size, packages.length);
+  // Every package keeps its own hue, so two systems never look the same.
+  assert.equal(new Set(hues.values()).size, packages.length);
+  // The assignment does not depend on the iteration order or the case.
+  assert.deepEqual(assignPackageHues([...packages].reverse().map((packageId) => packageId.toUpperCase())), hues);
 
-  // The packs of one package stay inside the family hue...
+  // The packs of one package stay inside its hue...
   const dnd5ePacks = ["dnd5e.spells", "dnd5e.monsters", "dnd5e.items", "dnd5e.classes", "dnd5e.journals"];
-  const shades = dnd5ePacks.map((packId) => colorForPack(packId));
+  const shades = dnd5ePacks.map((packId) => colorForPack(packId, { hues }));
   for (const shade of shades) {
-    assert.ok(hueDistance(hueOf(shade), PACKAGE_FAMILIES.dnd5e.hue) <= 13, `${shade} left the dnd5e family`);
+    assert.ok(hueDistance(hueOf(shade), hues.get("dnd5e")) <= 5, `${shade} left the dnd5e hue`);
   }
   // ...while every pack keeps its own shade.
   assert.equal(new Set(shades).size, dnd5ePacks.length);
 
-  // The same segment in another system belongs to another family.
-  const spells = ["dnd5e.spells", "pf2e.spells", "black-flag.spells"].map((packId) => colorForPack(packId));
+  // The same segment in another system belongs to another hue.
+  const spells = ["dnd5e.spells", "pf2e.spells", "black-flag.spells"].map((packId) => colorForPack(packId, { hues }));
   assert.equal(new Set(spells).size, 3);
+
+  // Two packages never render the same hue, whatever the pack.
+  const packageHues = packages.map((packageId) => hueOf(colorForPack(`${packageId}.items`, { hues })));
+  for (let first = 0; first < packageHues.length; first += 1) {
+    for (let second = first + 1; second < packageHues.length; second += 1) {
+      const distance = hueDistance(packageHues[first], packageHues[second]);
+      assert.ok(distance > 6, `${packages[first]} and ${packages[second]} are only ${distance} degrees apart`);
+    }
+  }
+});
+
+test("a colored compendium folder and the hue setting drive the palette", () => {
+  const hues = assignPackageHues(["dnd5e", "acme"]);
+
+  // The folder color wins over the package hue and keeps its own saturation.
+  const folder = paletteForPack("acme.items", { hues, folderColor: "#c0392b" });
+  assert.ok(hueDistance(folder.hue, 6) <= 2, `unexpected folder hue ${folder.hue}`);
+  assert.ok(folder.saturation > 0.5);
+
+  // A forced hue wins over the package hue...
+  assert.deepEqual(paletteForPack("acme.items", { hues, hue: 210, saturation: 40 }), { hue: 210, saturation: 0.4 });
+  // ...but not over a colored folder.
+  assert.equal(paletteForPack("acme.items", { hues, hue: 210, folderColor: "#c0392b" }).hue, folder.hue);
+
+  // Without a folder the package hue is used with the configured saturation.
+  assert.deepEqual(paletteForPack("acme.items", { hues, saturation: 30 }), {
+    hue: hues.get("acme"),
+    saturation: 0.3,
+  });
+
+  // A grey folder still yields readable shades.
+  assert.ok(relativeLuminance(colorForPack("acme.items", { folderColor: "#808080" })) >= 0.4);
+
+  // An unreadable value falls back to the package hue.
+  assert.equal(paletteForPack("acme.items", { hues, folderColor: "not-a-color" }).hue, hues.get("acme"));
+  assert.deepEqual(parseColor("#fff"), { hue: 0, saturation: 0 });
+  assert.equal(parseColor(null), null);
+});
+
+test("the automatic themes follow the color of the compendium folder", () => {
+  const packs = new Map([
+    ["acme.spells", { metadata: { id: "acme.spells", label: "Spells", type: "Item" }, folder: { color: "#1e8449" } }],
+    ["acme.monsters", { metadata: { id: "acme.monsters", label: "Monsters", type: "Actor" }, folder: { color: null } }],
+  ]);
+  const [spells, monsters] = collectAutoThemes({}, packs);
+  const folderHue = parseColor("#1e8449").hue;
+  assert.ok(hueDistance(hueOf(spells.colorText), folderHue) <= 5, `${spells.colorText} ignored the folder color`);
+  assert.ok(hueDistance(hueOf(monsters.colorText), folderHue) > 5, `${monsters.colorText} followed the folder color`);
+
+  // Foundry stores the folder color as a `Color` instance; both forms are read.
+  assert.equal(folderColorOf({ folder: { color: "#1e8449" } }), "#1e8449");
+  assert.equal(folderColorOf({ folder: { color: { toString: () => "#1e8449" } } }), "#1e8449");
+  assert.equal(folderColorOf({ folder: { color: null } }), null);
+  assert.equal(folderColorOf({}), null);
+  // A nested pack keeps the color of the nearest colored ancestor.
+  assert.equal(folderColorOf({ folder: { color: null, folder: { color: "#1e8449" } } }), "#1e8449");
+  assert.equal(
+    folderColorOf({ folder: { color: "#c0392b", folder: { color: "#1e8449" } } }),
+    "#c0392b",
+    "The nearest folder wins over its ancestors",
+  );
 });
 
 test("automatic themes skip the packs that already have a theme", () => {
@@ -584,6 +664,7 @@ test("the automatic name rules only match whole words", () => {
 
 test("the automatic palette keeps a readable relative luminance", () => {
   const packages = ["dnd5e", "pf2e", "black-flag", "acme", "my-module"];
+  const hues = assignPackageHues(packages);
   const segments = [
     "spells",
     "monsters",
@@ -598,10 +679,14 @@ test("the automatic palette keeps a readable relative luminance", () => {
   ];
   const colors = new Set();
   for (const packageId of packages) {
-    for (const segment of segments) colors.add(colorForPack(`${packageId}.${segment}`));
+    for (const segment of segments) colors.add(colorForPack(`${packageId}.${segment}`, { hues }));
   }
   // A wide id sweep covers the lightness steps the per-pack variation can pick.
-  for (let index = 0; index < 60; index += 1) colors.add(colorForPack(`acme.pack${index}`));
+  for (let index = 0; index < 60; index += 1) colors.add(colorForPack(`acme.pack${index}`, { hues }));
+  // A forced hue, a grey folder and a dark folder keep the same floor.
+  colors.add(colorForPack("acme.items", { hue: 250, saturation: 100 }));
+  colors.add(colorForPack("acme.items", { folderColor: "#808080" }));
+  colors.add(colorForPack("acme.items", { folderColor: "#000080" }));
 
   for (const color of colors) {
     assert.match(color, /^#[0-9a-f]{6}$/u);

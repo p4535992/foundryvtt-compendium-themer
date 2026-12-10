@@ -18,6 +18,8 @@ export const SETTING_KEYS = Object.freeze({
   labelAlignment: "labelAlignment",
   applyMinimalCss: "applyMinimalCss",
   autoTheme: "autoTheme",
+  autoThemeHue: "autoThemeHue",
+  autoThemeSaturation: "autoThemeSaturation",
 });
 
 /**
@@ -208,6 +210,30 @@ export function registerSettings() {
     config: true,
     type: Boolean,
     default: true,
+    restricted: true,
+    onChange: scheduleThemeReload,
+  });
+
+  game.settings.register(MODULE_ID, SETTING_KEYS.autoThemeHue, {
+    name: translationKey("Settings.AutoThemeHue.Name"),
+    hint: translationKey("Settings.AutoThemeHue.Hint"),
+    scope: "world",
+    config: true,
+    type: Number,
+    range: { min: -1, max: 360, step: 1 },
+    default: -1,
+    restricted: true,
+    onChange: scheduleThemeReload,
+  });
+
+  game.settings.register(MODULE_ID, SETTING_KEYS.autoThemeSaturation, {
+    name: translationKey("Settings.AutoThemeSaturation.Name"),
+    hint: translationKey("Settings.AutoThemeSaturation.Hint"),
+    scope: "world",
+    config: true,
+    type: Number,
+    range: { min: 0, max: 100, step: 5 },
+    default: 60,
     restricted: true,
     onChange: scheduleThemeReload,
   });

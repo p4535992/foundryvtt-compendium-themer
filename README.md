@@ -38,7 +38,7 @@ The automatic theme is enabled by default: it derives a label color from the pac
 
 - Per-pack banner images, label colors, Font Awesome icons, label backgrounds and font families, applied to the directory entry and to the opened pack window.
 - World settings for banner height, label alignment, source visibility, banner removal and a compact one-line layout.
-- An automatic theme, enabled by default, that derives the label color from the pack id: every pack of a package shares one color family (`dnd5e` gold, `pf2e` crimson, `black-flag` steel blue, any other package a stable hue from its name) and each pack keeps its own slightly different shade, while the icon comes from the pack id segment, the pack name or the document type. A registered theme always wins, and disabling it restores the core directory.
+- An automatic theme, enabled by default, that derives the label color from the pack id: every pack of a package shares one hue and each pack keeps its own slightly different shade, while the icon comes from the pack id segment, the pack name or the document type. Nothing is hardcoded per game system: the installed packages are spread over the color wheel, a colored compendium folder drives the hue of the packs it contains, and the `autoThemeHue` and `autoThemeSaturation` world settings tune or force the palette. A registered theme always wins, and disabling it restores the core directory.
 - Built-in themes for the supported modules listed below.
 - A public API that registers, replaces or removes the themes of another module and repaints the directory without re-rendering it, plus `getTheme(packId)` and a `themesChanged` hook.
 - A settings window that lists the registered themes and the client debug setting.

@@ -39,18 +39,19 @@ Repeat the [runtime smoke tests](runtime.md) after changing the template in a de
 
 ## Compendium theming on Foundry 14.371
 
-On 2026-12-10, the production build was validated in the licensed Foundry 14.371 laboratory world running D&D5e 6.1.2, with separate Gamemaster and PLAYER browser sessions. `npm run check` passed first: 105 behavioral tests, the TypeScript declaration consumer, TypeDoc, and 30 verified distribution files.
+On 2026-12-10, the production build was validated in the licensed Foundry 14.371 laboratory world running D&D5e 6.1.2, with separate Gamemaster and PLAYER browser sessions. `npm run check` passed first: 107 behavioral tests, the TypeScript declaration consumer, TypeDoc, and 30 verified distribution files.
 
-The seven laboratory scenarios then passed in one run, in about 84 seconds, with `status: passed` and no page errors:
+The eight laboratory scenarios then passed in one run, in about 115 seconds, with `status: passed` and no page errors:
 
-- The automatic theme is registered with a `true` default, a world scope, `config: true` and GM restriction; disabling it restores the core directory and enabling it derives a color from the pack id family and an icon from the pack name.
+- The automatic theme is registered with a `true` default, a world scope, `config: true` and GM restriction; disabling it restores the core directory and enabling it derives a color from the pack id and an icon from the pack name. The `autoThemeHue` and `autoThemeSaturation` settings are registered with the `-1` and `60` defaults, a colored compendium folder drives the hue of the packs it contains without touching the packs outside it, and a forced hue applies to every pack outside a colored folder.
+- The palette is generic: every pack of one package shares a hue, two packages never share one, a colored folder wins over the package hue, and every derived label keeps the 0.40 luminance floor. The same scenario passed unchanged on the D&D5e, Pathfinder Second Edition, Black Flag, Call of Cthulhu 7th Edition, Forbidden Lands, Daggerheart, Fabula Ultima, Twodsix, GURPS and Delta Green laboratory worlds.
 - The module opens no socket channel: the manifest flag stays `false`, the API exposes no `socket` member and `getStatus()` reports no socket field.
 - A theme registered through the public API wins over the derived one, the derived color is stable across `refresh()`, and the setting is restored to its previous value.
 - A registered theme restyles the directory entry and the pack window header; changing it and then removing it repaints the captured entry and the still-open window without replacing the DOM node, and the entry returns to its previous color, banner and icon.
 - `getTheme` resolves the registered theme, returns `null` for an unknown pack and for an invalid reference, and stops resolving a removed theme; `compendium-themer.themesChanged` announces both the addition and the removal.
 - The layout settings, the settings window and the reset menu behave as documented, and a PLAYER client follows a world theme change without a manual re-render.
 
-These results cover the named scenarios on that build. They do not certify other Foundry builds, other systems, or the optional modules named by the built-in themes.
+These results cover the named scenarios on that build. The palette scenario also ran on the ten laboratory worlds listed above; the other scenarios and the optional modules named by the built-in themes are not certified on those systems, and no other Foundry build is covered.
 
 ## Maintaining the verification record
 

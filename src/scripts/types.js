@@ -62,6 +62,8 @@
  * @property {boolean} removeBanners - Whether pack banner images are hidden.
  * @property {boolean} applyMinimalCss - Whether the compact directory layout is enabled.
  * @property {boolean} autoTheme - Whether packs without an explicit theme derive one from their id (default true).
+ * @property {number} autoThemeHue - Hue forced on every derived color, or -1 to follow the package and the compendium folder (default -1).
+ * @property {number} autoThemeSaturation - Saturation of the derived colors as a percentage (default 60).
  */
 
 /**
