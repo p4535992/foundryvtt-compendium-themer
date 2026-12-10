@@ -36,7 +36,7 @@ export const MAX_FOLDER_DEPTH = 10;
 /**
  * Banner value that removes the background image of the packs inside a folder.
  *
- * The value is not a file path, so it never collides with an uploaded image; it
+ * The value is not a file path, so it never collides with an image path; it
  * overrides the `removeBanners` world setting for the folder that stores it.
  */
 export const BANNER_NONE = "none";

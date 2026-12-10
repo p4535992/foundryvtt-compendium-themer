@@ -6,11 +6,7 @@
 /** @import { FolderAssetIndex, FolderTheme, FolderThemeEntry, SettingsApplicationConstructor } from "../types.js" */
 
 import { MODULE_ID, MODULE_PATH, translationKey } from "../constants.js";
-import {
-  listFolderAssets,
-  clearAssetCache,
-  ensureUserAssetFolder,
-} from "../features/compendium-theming/asset-library.js";
+import { listFolderAssets, clearAssetCache } from "../features/compendium-theming/asset-library.js";
 import {
   listFolderThemes,
   removeFolderTheme,
@@ -19,7 +15,7 @@ import {
   BANNER_NONE,
 } from "../features/compendium-theming/folder-theme.js";
 import { refreshOpenPackWindows, refreshTheming } from "../features/compendium-theming/hooks.js";
-import { logger, reportError } from "../logger.js";
+import { reportError } from "../logger.js";
 
 /** @type {{ApplicationV2: SettingsApplicationConstructor, HandlebarsApplicationMixin: (base: SettingsApplicationConstructor) => SettingsApplicationConstructor}} */
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -29,6 +25,38 @@ const DEFAULT_FOLDER_ICON = "fa-solid fa-folder";
 
 /** Color shown for a folder without a native or registered color. */
 const DEFAULT_FOLDER_COLOR = "#7a7974";
+
+/** Background shown by the color picker when the field holds no hex color. */
+const DEFAULT_BACKGROUND_COLOR = "#ece9df";
+
+/** Font families offered when Foundry publishes no font definition. */
+const FALLBACK_FONTS = Object.freeze([
+  "Signika",
+  "Modesto Condensed",
+  "Roboto",
+  "Times New Roman",
+  "Arial",
+  "Courier New",
+]);
+
+/**
+ * Read the font families installed in the client.
+ * @returns {string[]}
+ */
+function fontFamilies() {
+  const definitions = globalThis.CONFIG?.fontDefinitions ?? globalThis.game?.fonts;
+  const names = definitions ? [...(definitions.keys?.() ?? Object.keys(definitions))] : [];
+  return (names.length ? names : [...FALLBACK_FONTS]).sort((left, right) => left.localeCompare(right));
+}
+
+/**
+ * Read the hex color the picker shows for one background value.
+ * @param {string} value
+ * @returns {string}
+ */
+function backgroundColor(value) {
+  return /^#[0-9a-f]{6}$/i.test(value ?? "") ? value : DEFAULT_BACKGROUND_COLOR;
+}
 
 /**
  * Read the file name of an asset path.
@@ -44,8 +72,8 @@ function baseName(path) {
  *
  * The first three entries are not file paths: `default` follows the world
  * setting, `none` removes the background and `core` restores the image shipped
- * with the pack. The uploaded and bundled images follow, so a folder can pick
- * one exact banner instead.
+ * with the pack. The bundled images and the ones placed in the world folder
+ * follow, so a folder can pick one exact banner instead.
  * @param {FolderThemeEntry} entry
  * @param {FolderAssetIndex} assets
  * @param {{default: string, none: string, core: string}} labels
@@ -76,7 +104,7 @@ export class FolderThemesApplication extends HandlebarsApplicationMixin(Applicat
     id: `${MODULE_ID}-folder-themes`,
     classes: [MODULE_ID, "folder-themes"],
     tag: "section",
-    position: { width: 620, height: "auto" },
+    position: { width: 700, height: "auto" },
     window: { title: translationKey("FolderThemes.Title"), icon: "fa-solid fa-folder-tree", resizable: true },
     actions: {
       /** Store the values of one folder row. */
@@ -85,8 +113,8 @@ export class FolderThemesApplication extends HandlebarsApplicationMixin(Applicat
       clearFolderTheme: FolderThemesApplication.clearFolderTheme,
       /** Browse the folders again. */
       rescanAssets: FolderThemesApplication.rescanAssets,
-      /** Open the world folder that receives the uploaded banners. */
-      openAssetFolder: FolderThemesApplication.openAssetFolder,
+      /** Choose the icon of one folder row. */
+      pickIcon: FolderThemesApplication.pickIcon,
     },
   };
 
@@ -118,6 +146,7 @@ export class FolderThemesApplication extends HandlebarsApplicationMixin(Applicat
       ...entry,
       icon: entry.theme.iconText || DEFAULT_FOLDER_ICON,
       colorValue: entry.theme.colorText || entry.color || DEFAULT_FOLDER_COLOR,
+      backgroundValue: backgroundColor(entry.theme.backgroundColorText),
       overrideColor: Boolean(entry.theme.colorText),
       hasTheme: Object.keys(entry.theme).length > 0,
       banners: bannerOptions(entry, assets, bannerLabels),
@@ -125,6 +154,7 @@ export class FolderThemesApplication extends HandlebarsApplicationMixin(Applicat
     return {
       ...context,
       folders,
+      fonts: fontFamilies(),
       assets: { bundled: assets.bundled.length, user: assets.user.length },
       labels: {
         hint: translationKey("FolderThemes.Hint"),
@@ -136,10 +166,11 @@ export class FolderThemesApplication extends HandlebarsApplicationMixin(Applicat
         bannerHint: translationKey("FolderThemes.BannerHint"),
         background: translationKey("FolderThemes.Background"),
         font: translationKey("FolderThemes.Font"),
+        pickIcon: translationKey("FolderThemes.PickIcon"),
+        pickColor: translationKey("FolderThemes.PickColor"),
         save: translationKey("FolderThemes.Save"),
         clear: translationKey("FolderThemes.Clear"),
         rescan: translationKey("FolderThemes.Rescan"),
-        openFolder: translationKey("FolderThemes.OpenFolder"),
         assets: translationKey("FolderThemes.Assets"),
         packs: translationKey("FolderThemes.Packs"),
         saved: translationKey("FolderThemes.Saved"),
@@ -178,6 +209,52 @@ export class FolderThemesApplication extends HandlebarsApplicationMixin(Applicat
   static repaint() {
     refreshTheming();
     refreshOpenPackWindows();
+  }
+
+  /**
+   * Keep the background color picker, its text field and the row icon in step.
+   * @param {Record<string, unknown>} context
+   * @param {Record<string, unknown>} options
+   * @returns {void}
+   */
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    for (const row of this.element?.querySelectorAll("[data-folder-id]") ?? []) {
+      const picker = row.querySelector('[name="backgroundColorPicker"]');
+      const field = row.querySelector('[name="backgroundColorText"]');
+      if (picker && field) {
+        picker.addEventListener("input", () => {
+          field.value = picker.value;
+        });
+        field.addEventListener("input", () => {
+          if (/^#[0-9a-f]{6}$/i.test(field.value)) picker.value = field.value;
+        });
+      }
+      const iconField = row.querySelector('[name="iconText"]');
+      const preview = row.querySelector(".folder-themes__header i");
+      if (iconField && preview) {
+        iconField.addEventListener("input", () => {
+          preview.className = iconField.value.trim() || DEFAULT_FOLDER_ICON;
+        });
+      }
+    }
+  }
+
+  /**
+   * Choose the icon of one folder row from the Font Awesome icons of the client.
+   * @param {Event} event
+   * @param {HTMLElement} target
+   * @returns {Promise<void>}
+   */
+  static async pickIcon(event, target) {
+    event.preventDefault();
+    const field = target?.closest?.("[data-folder-id]")?.querySelector?.('[name="iconText"]');
+    if (!field) return;
+    const { pickIcon } = await import("./icon-picker.js");
+    const icon = await pickIcon({ current: field.value });
+    if (!icon) return;
+    field.value = icon;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
   /**
@@ -235,32 +312,6 @@ export class FolderThemesApplication extends HandlebarsApplicationMixin(Applicat
     event.preventDefault();
     clearAssetCache();
     await this.render({ force: true });
-  }
-
-  /**
-   * Open the world folder that receives the uploaded banners.
-   * @param {Event} event
-   * @returns {Promise<void>}
-   */
-  static async openAssetFolder(event) {
-    event.preventDefault();
-    const path = await ensureUserAssetFolder();
-    const picker = foundry.applications.apps.FilePicker?.implementation;
-    if (!path || !picker) return;
-    try {
-      new picker({
-        type: "image",
-        current: path,
-        /** Refresh the list once the GM closed the picker. */
-        callback: () => {
-          clearAssetCache();
-          void this.render({ force: true });
-        },
-      }).browse();
-    } catch (error) {
-      logger.warn("The file picker could not be opened.", error);
-      ui.notifications?.warn(game.i18n.localize(translationKey("FolderThemes.OpenFolderFailed")));
-    }
   }
 }
 

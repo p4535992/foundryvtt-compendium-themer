@@ -40,6 +40,13 @@ import {
   removeFolderTheme,
   setFolderTheme,
 } from "../src/scripts/features/compendium-theming/folder-theme.js";
+import {
+  FALLBACK_ICON_NAMES,
+  iconClass,
+  listIconNames,
+  parseIconClass,
+  searchIcons,
+} from "../src/scripts/features/compendium-theming/icon-library.js";
 
 function createApiController(openApplication) {
   const api = new ModuleApi({ openApplication });
@@ -762,7 +769,7 @@ test("a folder theme keeps the known fields and drops the blank ones", () => {
     iconText: "fa-solid fa-book",
   });
   // The banner sentinels are plain strings, so they survive the normalization
-  // and the directory can tell them apart from an uploaded image path.
+  // and the directory can tell them apart from an image path.
   assert.deepEqual(normalizeFolderTheme({ bannerImage: "none" }), { bannerImage: BANNER_NONE });
   assert.deepEqual(normalizeFolderTheme({ bannerImage: "core" }), { bannerImage: BANNER_CORE });
 });
@@ -839,6 +846,25 @@ test("the asset library lists only the images of the browsed folders", () => {
   assert.deepEqual(normalizeAssetList("nope"), []);
   assert.equal(userAssetPath("lab"), "worlds/lab/compendium-themer/folders");
   assert.equal(userAssetPath(""), null);
+});
+
+test("the icon library filters the Font Awesome names and keeps the style", () => {
+  const names = ["book", "book-open", "dragon", "scroll"];
+  assert.deepEqual(searchIcons("book", { names }), { matches: ["book", "book-open"], total: 2 });
+  assert.deepEqual(searchIcons("", { names, limit: 2 }), { matches: ["book", "book-open"], total: 4 });
+  assert.deepEqual(searchIcons("nope", { names }), { matches: [], total: 0 });
+
+  assert.deepEqual(parseIconClass("fa-solid fa-dragon"), { family: "solid", name: "dragon" });
+  assert.deepEqual(parseIconClass("fa-brands fa-github"), { family: "brands", name: "github" });
+  assert.deepEqual(parseIconClass(""), { family: "solid", name: "" });
+
+  assert.equal(iconClass("dragon"), "fa-solid fa-dragon");
+  assert.equal(iconClass("fa-scroll", "regular"), "fa-regular fa-scroll");
+  assert.equal(iconClass("", "solid"), "");
+
+  const fallback = listIconNames();
+  assert.deepEqual(fallback, [...FALLBACK_ICON_NAMES]);
+  assert.equal(fallback.includes("dragon"), true);
 });
 
 test("the folder theme API stores and clears the flag of a folder", async (t) => {

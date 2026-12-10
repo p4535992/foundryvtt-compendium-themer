@@ -179,7 +179,7 @@ Removes the theme of one folder and repaints. The packs fall back to the folder 
 
 ### `openFolderThemes()`
 
-Renders the window that edits the folder themes and lists the banner images available to them. The window reads the three neutral banners shipped in `assets/folders` and the ones uploaded in `worlds/<world>/compendium-themer/folders`, and creates that world folder on demand.
+Renders the window that edits the folder themes and lists the banner images available to them. The window reads the three neutral banners shipped in `assets/folders` and the images placed in `worlds/<world>/compendium-themer/folders`, and rescans them on request. It uploads no file: a custom banner is copied into that world folder, or set as any path with `setFolderTheme()`. The icon field opens a searchable picker over the Font Awesome icons of the client, the label background pairs its text field with a color swatch, and the font family suggests the families installed in the client; every picker writes into the text field, so a value outside the offered lists is still accepted.
 
 ### Folder theme change hook
 

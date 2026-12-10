@@ -6,105 +6,158 @@
             <i class="fa-solid fa-images" aria-hidden="true"></i>
             {{localize labels.assets}}: {{ assets.bundled }} / {{ assets.user }}
         </span>
-        <button type="button" data-action="openAssetFolder">
-            <i class="fa-solid fa-upload" aria-hidden="true"></i>
-            {{localize labels.openFolder}}
-        </button>
-        <button type="button" data-action="rescanAssets">
+        <button type="button" data-action="rescanAssets" title="{{localize labels.rescan}}">
             <i class="fa-solid fa-rotate" aria-hidden="true"></i>
             {{localize labels.rescan}}
         </button>
     </div>
 
     {{#if folders.length}}
+    <div class="folder-themes__legend" aria-hidden="true">
+        <span>{{localize labels.icon}}</span>
+        <span>{{localize labels.color}}</span>
+        <span>{{localize labels.banner}}</span>
+        <span>{{localize labels.background}}</span>
+        <span>{{localize labels.font}}</span>
+    </div>
+
     <ol class="folder-themes__list">
         {{#each folders}}
         <li class="folder-themes__row" data-folder-id="{{ id }}">
             <header class="folder-themes__header">
                 <i class="{{ icon }}" aria-hidden="true"></i>
-                <strong class="folder-themes__name">{{ name }}</strong>
+                <strong class="folder-themes__name" title="{{ name }}">{{ name }}</strong>
                 <span class="folder-themes__packs" title="{{localize ../labels.packs}}">{{ packs }}</span>
+                <span class="folder-themes__row-actions">
+                    <button
+                        type="button"
+                        data-action="saveFolderTheme"
+                        title="{{localize ../labels.save}}"
+                        aria-label="{{localize ../labels.save}}"
+                    >
+                        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                    </button>
+                    {{#if hasTheme}}
+                    <button
+                        type="button"
+                        data-action="clearFolderTheme"
+                        title="{{localize ../labels.clear}}"
+                        aria-label="{{localize ../labels.clear}}"
+                    >
+                        <i class="fa-solid fa-eraser" aria-hidden="true"></i>
+                    </button>
+                    {{else}}
+                    <button
+                        type="button"
+                        data-action="clearFolderTheme"
+                        title="{{localize ../labels.clear}}"
+                        aria-label="{{localize ../labels.clear}}"
+                        disabled
+                    >
+                        <i class="fa-solid fa-eraser" aria-hidden="true"></i>
+                    </button>
+                    {{/if}}
+                </span>
             </header>
 
             <div class="folder-themes__fields">
-                <label class="folder-themes__field">
-                    <span>{{localize ../labels.icon}}</span>
-                    <input type="text" name="iconText" value="{{ theme.iconText }}" placeholder="fa-solid fa-book" />
-                </label>
+                <span class="folder-themes__icon">
+                    <input
+                        type="text"
+                        name="iconText"
+                        value="{{ theme.iconText }}"
+                        placeholder="fa-solid fa-book"
+                        aria-label="{{localize ../labels.icon}}"
+                        title="{{localize ../labels.icon}}"
+                    />
+                    <button
+                        type="button"
+                        data-action="pickIcon"
+                        title="{{localize ../labels.pickIcon}}"
+                        aria-label="{{localize ../labels.pickIcon}}"
+                    >
+                        <i class="fa-solid fa-icons" aria-hidden="true"></i>
+                    </button>
+                </span>
 
-                <label class="folder-themes__field folder-themes__field--color">
-                    <span>{{localize ../labels.color}}</span>
-                    <span class="folder-themes__color">
-                        {{#if overrideColor}}
-                        <input
-                            type="checkbox"
-                            name="overrideColor"
-                            aria-label="{{localize ../labels.overrideColor}}"
-                            title="{{localize ../labels.overrideColor}}"
-                            checked
-                        />
-                        {{else}}
-                        <input
-                            type="checkbox"
-                            name="overrideColor"
-                            aria-label="{{localize ../labels.overrideColor}}"
-                            title="{{localize ../labels.overrideColor}}"
-                        />
-                        {{/if}}
-                        <input type="color" name="colorText" value="{{ colorValue }}" />
-                    </span>
-                </label>
+                <span class="folder-themes__color">
+                    {{#if overrideColor}}
+                    <input
+                        type="checkbox"
+                        name="overrideColor"
+                        aria-label="{{localize ../labels.overrideColor}}"
+                        title="{{localize ../labels.overrideColor}}"
+                        checked
+                    />
+                    {{else}}
+                    <input
+                        type="checkbox"
+                        name="overrideColor"
+                        aria-label="{{localize ../labels.overrideColor}}"
+                        title="{{localize ../labels.overrideColor}}"
+                    />
+                    {{/if}}
+                    <input
+                        type="color"
+                        name="colorText"
+                        value="{{ colorValue }}"
+                        aria-label="{{localize ../labels.color}}"
+                        title="{{localize ../labels.color}}"
+                    />
+                </span>
 
-                <label class="folder-themes__field">
-                    <span>{{localize ../labels.banner}}</span>
-                    <select name="bannerImage" title="{{localize ../labels.bannerHint}}">
-                        {{#each banners}}
-                        {{#if selected}}
-                        <option value="{{ value }}" selected>{{ label }}</option>
-                        {{else}}
-                        <option value="{{ value }}">{{ label }}</option>
-                        {{/if}}
-                        {{/each}}
-                    </select>
-                </label>
+                <select
+                    name="bannerImage"
+                    aria-label="{{localize ../labels.banner}}"
+                    title="{{localize ../labels.bannerHint}}"
+                >
+                    {{#each banners}}
+                    {{#if selected}}
+                    <option value="{{ value }}" selected>{{ label }}</option>
+                    {{else}}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {{/if}}
+                    {{/each}}
+                </select>
 
-                <label class="folder-themes__field">
-                    <span>{{localize ../labels.background}}</span>
+                <span class="folder-themes__background">
+                    <input
+                        type="color"
+                        name="backgroundColorPicker"
+                        value="{{ backgroundValue }}"
+                        aria-label="{{localize ../labels.background}}"
+                        title="{{localize ../labels.pickColor}}"
+                    />
                     <input
                         type="text"
                         name="backgroundColorText"
                         value="{{ theme.backgroundColorText }}"
                         placeholder="#ece9df"
+                        aria-label="{{localize ../labels.background}}"
+                        title="{{localize ../labels.background}}"
                     />
-                </label>
+                </span>
 
-                <label class="folder-themes__field">
-                    <span>{{localize ../labels.font}}</span>
-                    <input type="text" name="fontFamilyText" value="{{ theme.fontFamilyText }}" placeholder="Signika" />
-                </label>
+                <input
+                    type="text"
+                    name="fontFamilyText"
+                    value="{{ theme.fontFamilyText }}"
+                    placeholder="Signika"
+                    list="folder-themes-fonts"
+                    aria-label="{{localize ../labels.font}}"
+                    title="{{localize ../labels.font}}"
+                />
             </div>
-
-            <footer class="folder-themes__actions">
-                <button type="button" data-action="saveFolderTheme">
-                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                    {{localize ../labels.save}}
-                </button>
-                {{#if hasTheme}}
-                <button type="button" data-action="clearFolderTheme">
-                    <i class="fa-solid fa-eraser" aria-hidden="true"></i>
-                    {{localize ../labels.clear}}
-                </button>
-                {{else}}
-                <button type="button" data-action="clearFolderTheme" disabled>
-                    <i class="fa-solid fa-eraser" aria-hidden="true"></i>
-                    {{localize ../labels.clear}}
-                </button>
-                {{/if}}
-            </footer>
         </li>
         {{/each}}
     </ol>
     {{else}}
     <p class="folder-themes__empty">{{localize labels.empty}}</p>
     {{/if}}
+
+    <datalist id="folder-themes-fonts">
+        {{#each fonts}}
+        <option value="{{ this }}"></option>
+        {{/each}}
+    </datalist>
 </div>

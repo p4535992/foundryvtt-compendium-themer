@@ -1,0 +1,41 @@
+<div class="icon-picker__body">
+    <div class="icon-picker__controls">
+        <input
+            type="search"
+            name="iconQuery"
+            value="{{ query }}"
+            placeholder="{{ labels.search }}"
+            aria-label="{{ labels.search }}"
+            autocomplete="off"
+            spellcheck="false"
+        />
+        <select name="iconFamily" aria-label="{{ labels.family }}" title="{{ labels.family }}">
+            {{#each families}}
+            {{#if selected}}
+            <option value="{{ value }}" selected>{{ label }}</option>
+            {{else}}
+            <option value="{{ value }}">{{ label }}</option>
+            {{/if}}
+            {{/each}}
+        </select>
+    </div>
+
+    <p class="icon-picker__count" aria-live="polite"><span data-icon-count></span></p>
+
+    <div class="icon-picker__grid" role="group" aria-label="{{ labels.grid }}">
+        {{#each icons}}
+        <button
+            type="button"
+            class="icon-picker__tile"
+            data-action="selectIcon"
+            data-icon="{{ name }}"
+            title="{{ name }}"
+            aria-label="{{ name }}"
+        >
+            <i class="{{ class }}" aria-hidden="true"></i>
+        </button>
+        {{/each}}
+    </div>
+
+    <p class="icon-picker__empty" hidden>{{ labels.empty }}</p>
+</div>

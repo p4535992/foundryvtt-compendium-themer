@@ -68,7 +68,7 @@
     "FolderThemes": {
       "Title": "Temi delle cartelle di compendio",
       "Open": "Temi delle cartelle di compendio",
-      "Hint": "Registra icona, colore e banner su una cartella di compendio: ogni pack contenuto, sottocartelle comprese, li usa a meno che un modulo non abbia registrato un tema per quel pack. Lascia vuoto un campo per mantenere il colore della cartella o la palette automatica.",
+      "Hint": "Registra icona, colore e banner su una cartella di compendio: ogni pack contenuto, sottocartelle comprese, li usa a meno che un modulo non abbia registrato un tema per quel pack. Lascia vuoto un campo per mantenere il colore della cartella o la palette automatica. Il modulo non carica file: un banner personalizzato è un'immagine inserita in worlds/<world>/compendium-themer/folders, oppure un percorso qualsiasi passato a setFolderTheme().",
       "Empty": "In questo mondo non esiste alcuna cartella di compendio.",
       "Icon": "Icona",
       "Color": "Colore",
@@ -77,11 +77,11 @@
       "BannerHint": "Predefinito segue l'impostazione del mondo, Nessun banner rimuove l'immagine e Banner originale ripristina l'immagine fornita con il compendio. Un file dell'elenco sostituisce l'immagine di tutti i compendi della cartella.",
       "Background": "Sfondo dell'etichetta",
       "Font": "Famiglia di caratteri",
+      "PickIcon": "Scegli un'icona tra quelle Font Awesome del client",
+      "PickColor": "Scegli il colore di sfondo dell'etichetta",
       "Save": "Salva",
       "Clear": "Rimuovi",
       "Rescan": "Riscansiona le immagini",
-      "OpenFolder": "Carica immagini",
-      "OpenFolderFailed": "Impossibile aprire la cartella delle immagini. Controlla la console del browser.",
       "Assets": "Immagini nel modulo e nella cartella del mondo",
       "Packs": "Pack contenuti direttamente in questa cartella",
       "Saved": "Il tema della cartella è stato salvato.",
@@ -89,6 +89,17 @@
       "DefaultBanner": "Predefinito (impostazione del mondo)",
       "CoreBanner": "Banner originale",
       "NoBanner": "Nessun banner"
+    },
+    "IconPicker": {
+      "Title": "Scegli un'icona",
+      "Search": "Cerca icone",
+      "Family": "Stile dell'icona",
+      "Grid": "Icone disponibili",
+      "Count": "{shown} di {total} icone",
+      "Empty": "Nessuna icona corrisponde alla ricerca.",
+      "Solid": "Piena",
+      "Regular": "Regolare",
+      "Brands": "Marchi"
     },
     "Warnings": {
       "LibWrapperFallback": "Questo modulo sta usando il proprio fallback di base per libWrapper. Attiva il modulo libWrapper per migliorare la compatibilità con gli altri moduli."

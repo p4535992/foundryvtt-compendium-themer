@@ -73,13 +73,14 @@
     &.folder-themes {
         .folder-themes__body {
             display: grid;
-            gap: 0.9rem;
-            padding: 1rem;
+            gap: 0.6rem;
+            padding: 0.8rem;
         }
 
         .folder-themes__hint {
             margin: 0;
-            line-height: 1.5;
+            font-size: 0.85rem;
+            line-height: 1.45;
             opacity: 0.85;
         }
 
@@ -88,16 +89,38 @@
             flex-wrap: wrap;
             align-items: center;
             gap: 0.5rem;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
 
             span {
                 margin-right: auto;
             }
         }
 
+        // The legend names the five fields once, so a row stays two lines tall:
+        // the folder name with its actions, then the fields that share the
+        // legend columns. The banner gets the widest column, because its
+        // options are file names and the two sentinel labels.
+        .folder-themes__legend,
+        .folder-themes__fields {
+            display: grid;
+            grid-template-columns:
+                minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 1fr)
+                minmax(0, 1fr);
+            gap: 0.4rem;
+            align-items: center;
+        }
+
+        .folder-themes__legend {
+            padding: 0 0.6rem;
+            font-size: 0.65rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+
         .folder-themes__list {
             display: grid;
-            gap: 0.75rem;
+            gap: 0.4rem;
             margin: 0;
             padding: 0;
             list-style: none;
@@ -105,66 +128,189 @@
 
         .folder-themes__row {
             display: grid;
-            gap: 0.6rem;
+            gap: 0.35rem;
             border: 1px solid var(--color-border-light-primary, #8a789b);
-            border-radius: 0.4rem;
-            padding: 0.7rem;
+            border-radius: 0.35rem;
+            padding: 0.45rem 0.6rem;
         }
 
         .folder-themes__header {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.4rem;
         }
 
         .folder-themes__name {
             flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .folder-themes__packs {
-            font-size: 0.75rem;
+            flex: 0 0 auto;
+            font-size: 0.7rem;
             opacity: 0.7;
         }
 
-        .folder-themes__fields {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 0.5rem;
+        .folder-themes__row-actions {
+            display: flex;
+            flex: 0 0 auto;
+            gap: 0.25rem;
+
+            button {
+                flex: 0 0 auto;
+                width: 1.8rem;
+                height: 1.8rem;
+                padding: 0;
+                line-height: 1;
+            }
         }
 
-        .folder-themes__field {
-            display: grid;
-            gap: 0.2rem;
-            font-size: 0.7rem;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-
+        .folder-themes__fields {
             input[type="text"],
             select {
                 width: 100%;
+                min-width: 0;
+                height: 1.7rem;
+                padding: 0 0.3rem;
+                font-size: 0.75rem;
             }
         }
 
         .folder-themes__color {
             display: flex;
             align-items: center;
-            gap: 0.35rem;
+            gap: 0.3rem;
+
+            // Foundry styles the checkboxes of a standard form only, so this
+            // window draws its own box: an empty square that follows the
+            // folder color, filled when the color is overridden.
+            input[type="checkbox"] {
+                flex: 0 0 auto;
+                width: 0.85rem;
+                height: 0.85rem;
+                margin: 0;
+                border: 1px solid var(--color-border-light-primary, #8a789b);
+                border-radius: 2px;
+                background: rgba(255, 255, 255, 0.08);
+                appearance: none;
+                cursor: pointer;
+
+                &:checked {
+                    border-color: var(--color-warm-2, #ff6400);
+                    background: var(--color-warm-2, #ff6400);
+                }
+            }
 
             input[type="color"] {
-                flex: 0 0 auto;
-                width: 2.4rem;
+                flex: 1 1 auto;
+                min-width: 0;
                 height: 1.7rem;
                 padding: 0;
             }
         }
 
-        .folder-themes__actions {
+        // The icon and the background fields share their column with a picker
+        // control: an icon-only button for the Font Awesome grid, the native
+        // color swatch for the label background.
+        .folder-themes__icon,
+        .folder-themes__background {
             display: flex;
-            justify-content: flex-end;
-            gap: 0.5rem;
+            align-items: center;
+            gap: 0.25rem;
+            min-width: 0;
+
+            input[type="text"] {
+                flex: 1 1 auto;
+            }
+
+            input[type="color"] {
+                flex: 0 0 auto;
+                width: 1.7rem;
+                height: 1.7rem;
+                padding: 0;
+            }
+
+            button {
+                flex: 0 0 auto;
+                width: 1.7rem;
+                height: 1.7rem;
+                padding: 0;
+                line-height: 1;
+            }
         }
 
         .folder-themes__empty {
+            margin: 0;
+            opacity: 0.8;
+        }
+    }
+
+    // Icon picker opened from the folder theme rows. The tiles read the icon
+    // names of the Font Awesome stylesheets already loaded by the client, so
+    // the window keeps the Foundry look without an external stylesheet.
+    &.icon-picker {
+        .icon-picker__body {
+            display: grid;
+            grid-template-rows: auto auto minmax(0, 1fr) auto;
+            gap: 0.5rem;
+            height: 100%;
+            padding: 0.8rem;
+        }
+
+        .icon-picker__controls {
+            display: flex;
+            gap: 0.4rem;
+
+            input[type="search"] {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            select {
+                flex: 0 0 8rem;
+            }
+        }
+
+        .icon-picker__count {
+            margin: 0;
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .icon-picker__grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(2.1rem, 1fr));
+            align-content: start;
+            gap: 0.25rem;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+
+        .icon-picker__tile {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 2.1rem;
+            padding: 0;
+            font-size: 1rem;
+            line-height: 1;
+
+            // The grid sets a display value, so a filtered tile needs an
+            // explicit rule to leave the layout.
+            &[hidden] {
+                display: none;
+            }
+
+            &.is-current {
+                border-color: var(--color-warm-2, #ff6400);
+                box-shadow: inset 0 0 0 1px var(--color-warm-2, #ff6400);
+            }
+        }
+
+        .icon-picker__empty {
             margin: 0;
             opacity: 0.8;
         }

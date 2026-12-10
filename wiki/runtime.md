@@ -18,11 +18,13 @@ The runtime is JavaScript ES modules targeting Foundry VTT 14. Foundry loads the
 | `src/scripts/logger.js`                       | Module diagnostics and user-facing error reporting                                            |
 | `src/scripts/applications/module-settings.js` | `ModuleSettingsApplication`                                                                   |
 | `src/scripts/applications/folder-themes.js`   | `FolderThemesApplication` and its `openFolderThemes()` launcher                               |
+| `src/scripts/applications/icon-picker.js`     | `IconPickerApplication` and its `pickIcon()` launcher                                         |
 | `src/scripts/wrappers.js`                     | Optional libWrapper registrations; empty by default                                           |
 | `src/scripts/lib/libwrapper-shim.js`          | Attributed, limited libWrapper fallback                                                       |
 | `src/lang/`                                   | Translation JSON authored under the `__MODULE_ID__` root                                      |
 | `src/templates/module-settings.hbs`           | Settings application template                                                                 |
 | `src/templates/folder-themes.hbs`             | Folder theme application template                                                             |
+| `src/templates/icon-picker.hbs`               | Icon picker template                                                                          |
 | `src/styles/module.scss`                      | Styles scoped using injected `$module-id`                                                     |
 | `src/assets/`                                 | Static assets, including the reusable module icon                                             |
 
@@ -105,7 +107,9 @@ The resolution order of one pack is therefore:
 2. the theme of the nearest ancestor folder that defines the field;
 3. the derived automatic theme, which already follows the folder color.
 
-`asset-library.js` lists the banners available to the window. It reads the three neutral banners shipped in `assets/folders` and the images uploaded in the world folder `worlds/<world>/compendium-themer/folders`, browsing them with `foundry.applications.apps.FilePicker.implementation` and caching the result until the GM asks for a new scan. The window creates the world folder on demand, so the GM can upload a banner without leaving Foundry.
+`asset-library.js` lists the banners available to the window. It reads the three neutral banners shipped in `assets/folders` and the images placed in the world folder `worlds/<world>/compendium-themer/folders`, browsing them with `foundry.applications.apps.FilePicker.implementation` and caching the result until the GM asks for a new scan. The module uploads no file and creates no folder: a custom banner is copied into that world folder, or set as any path with `setFolderTheme()`, and the window only reads it. The window names the five fields once, in a legend above the list, so every folder row stays two lines tall: the folder name with the save and clear buttons, then the fields.
+
+`icon-library.js` indexes the Font Awesome icons the client already loaded, and `icon-picker.js` shows them in a searchable grid that writes the chosen classes into the icon field. The index is read from the stylesheets of the page instead of a bundled list or a remote search: Font Awesome 6.5 and later declare one `--fa` custom property per icon, older releases a `content` declaration on the `::before` pseudo-element, and both shapes are collected once and cached, so the picker matches the installed Font Awesome version and works offline. The grid shows the first 240 matches, a search term filters the tiles in place, and the style select (`solid`, `regular`, `brands`) repaints them. The label background pairs its text field with a native color swatch, and the font family field suggests the families of `CONFIG.fontDefinitions`. Every picker writes into the text field, so a class, a CSS color or a font stack outside the offered lists still works.
 
 ### Compendium backgrounds
 
@@ -116,7 +120,7 @@ The resolution order of one pack is therefore:
 3. any other `bannerImage` value is a file path and replaces the image;
 4. without a banner field the `removeBanners` world setting decides, and it defaults to `true`.
 
-The two sentinel values are plain strings, so `normalizeFolderTheme` keeps them and they never collide with an uploaded path. The hidden background is written as a recorded inline `display: none` on the entry banner, which `resetTheming` restores before the next application; the directory root no longer carries a marker class for it, so one entry can keep its banner while the others hide it. `applyPackHeader` skips both sentinels, because the opened pack window already renders the core image and `url('none')` would break it. The compact layout still hides every banner through its own rule, whatever the setting says.
+The two sentinel values are plain strings, so `normalizeFolderTheme` keeps them and they never collide with an image path. The hidden background is written as a recorded inline `display: none` on the entry banner, which `resetTheming` restores before the next application; the directory root no longer carries a marker class for it, so one entry can keep its banner while the others hide it. `applyPackHeader` skips both sentinels, because the opened pack window already renders the core image and `url('none')` would break it. The compact layout still hides every banner through its own rule, whatever the setting says.
 
 ## Settings application, localization, and styles
 

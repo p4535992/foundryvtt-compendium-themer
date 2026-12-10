@@ -2,9 +2,10 @@
  * Index the banner images available to the folder themes.
  *
  * Two sources are read: the images shipped with the module and a folder inside
- * the world, where the GM can upload its own banners. The user folder is
- * scanned on demand and cached, so opening the folder theme window does not
- * browse the data directory on every render.
+ * the world, where the operator can place its own banners. The module never
+ * uploads files, so that folder is only read: it is scanned on demand and
+ * cached, and opening the folder theme window does not browse the data
+ * directory on every render.
  * @module
  */
 
@@ -26,7 +27,7 @@ const DATA_SOURCE = "data";
 let cache = null;
 
 /**
- * Path of the world folder that receives the banners uploaded by the GM.
+ * Path of the world folder that holds the banners added by the operator.
  * @param {string} [worldId]
  * @returns {string | null}
  */
@@ -68,7 +69,7 @@ async function browse(path) {
     const result = await picker.browse(DATA_SOURCE, path);
     return normalizeAssetList(result?.files);
   } catch (error) {
-    // A missing folder is the normal state before the first upload.
+    // A missing folder is the normal state until an image is placed there.
     logger.debug(`The folder ${path} is not available.`, error);
     return [];
   }
@@ -92,21 +93,4 @@ export async function listFolderAssets({ rescan = false } = {}) {
  */
 export function clearAssetCache() {
   cache = null;
-}
-
-/**
- * Create the world folder that receives the banners uploaded by the GM.
- * @returns {Promise<string | null>} The created path, or `null` when unavailable.
- */
-export async function ensureUserAssetFolder() {
-  const path = userAssetPath();
-  const picker = globalThis.foundry?.applications?.apps?.FilePicker?.implementation;
-  if (!path || typeof picker?.createDirectory !== "function") return null;
-  try {
-    await picker.createDirectory(DATA_SOURCE, path);
-  } catch (error) {
-    // The directory already exists, or the user cannot write it.
-    logger.debug(`The folder ${path} already exists or is not writable.`, error);
-  }
-  return path;
 }

@@ -68,7 +68,7 @@
     "FolderThemes": {
       "Title": "Compendium folder themes",
       "Open": "Compendium folder themes",
-      "Hint": "Register an icon, a color and a banner on a compendium folder: every pack inside it, subfolders included, uses them unless a module registered a theme for that pack. Leave a field empty to keep the folder color or the automatic palette.",
+      "Hint": "Register an icon, a color and a banner on a compendium folder: every pack inside it, subfolders included, uses them unless a module registered a theme for that pack. Leave a field empty to keep the folder color or the automatic palette. The module uploads no file: a custom banner is an image placed in worlds/<world>/compendium-themer/folders, or any path passed to setFolderTheme().",
       "Empty": "No compendium folder exists in this world.",
       "Icon": "Icon",
       "Color": "Color",
@@ -77,11 +77,11 @@
       "BannerHint": "Default follows the world setting, No banner removes the image and Core banner restores the image shipped with the pack. A listed file replaces the image of every pack in the folder.",
       "Background": "Label background",
       "Font": "Font family",
+      "PickIcon": "Choose an icon from the Font Awesome icons of the client",
+      "PickColor": "Pick a label background color",
       "Save": "Save",
       "Clear": "Clear",
       "Rescan": "Rescan images",
-      "OpenFolder": "Upload images",
-      "OpenFolderFailed": "The image folder could not be opened. Check the browser console for details.",
       "Assets": "Images in the module and in the world folder",
       "Packs": "Packs stored directly in this folder",
       "Saved": "The folder theme was saved.",
@@ -89,6 +89,17 @@
       "DefaultBanner": "Default (world setting)",
       "CoreBanner": "Core banner",
       "NoBanner": "No banner"
+    },
+    "IconPicker": {
+      "Title": "Choose an icon",
+      "Search": "Search icons",
+      "Family": "Icon style",
+      "Grid": "Available icons",
+      "Count": "{shown} of {total} icons",
+      "Empty": "No icon matches the search.",
+      "Solid": "Solid",
+      "Regular": "Regular",
+      "Brands": "Brands"
     },
     "Warnings": {
       "LibWrapperFallback": "This module is using its basic libWrapper fallback. Enable the libWrapper module to improve compatibility with other modules."

@@ -81,7 +81,7 @@
  * Banner images available to the folder themes.
  * @typedef {object} FolderAssetIndex
  * @property {string[]} bundled - Images shipped with the module.
- * @property {string[]} user - Images uploaded in the world folder.
+ * @property {string[]} user - Images placed in the world folder.
  */
 
 /**
