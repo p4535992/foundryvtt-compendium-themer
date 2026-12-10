@@ -24,9 +24,9 @@ The module requires **Foundry VTT 14**: the manifest declares `minimum`, `verifi
 
 The screenshots come from a Foundry VTT 14.371 session with the **dnd5e** system. The directory and pack window sections show the same three phases, left to right:
 
-- **Prima** — the client with no theme: the core directory, or the core pack window.
-- **Dopo** — the automatic theme, which the module applies by default: it derives a label color from the pack id and an icon from the pack name.
-- **Caso d'uso** — the functionality or the combination of functionalities the section is about.
+- **Before** — the client with no theme: the core directory, or the core pack window.
+- **After** — the automatic theme, which the module applies by default: it derives a label color from the pack id and an icon from the pack name.
+- **Use Case** — the functionality or the combination of functionalities the section is about.
 
 The first two columns repeat on purpose, so every row can be read on its own; the pack window row uses the same pack at the same size in all three columns. The module windows at the end are shown on their own, because Foundry has no default counterpart for them.
 
@@ -34,7 +34,7 @@ The first two columns repeat on purpose, so every row can be read on its own; th
 
 Three themes registered through the public API replace the automatic palette: the packs of one module share a color and a banner.
 
-|        **Prima** — no theme        |     **Dopo** — automatic theme     | **Caso d'uso** — three registered themes |
+|        **Before** — no theme        |     **After** — automatic theme     | **Use Case** — three registered themes |
 | :--------------------------------: | :--------------------------------: | :--------------------------------------: |
 | ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) |   ![](./wiki/v14-directory-themes.png)   |
 
@@ -42,7 +42,7 @@ Three themes registered through the public API replace the automatic palette: th
 
 `Hide Compendium Backgrounds` is a world setting, enabled by default, that hides the banner image of every compendium pack: the directory keeps the label, the icon and the source footer, so a large library reads as a list instead of a wall of images.
 
-|        **Prima** — no theme        |     **Dopo** — automatic theme     | **Caso d'uso** — backgrounds restored |
+|        **Before** — no theme        |     **After** — automatic theme     | **Use Case** — backgrounds restored |
 | :--------------------------------: | :--------------------------------: | :-----------------------------------: |
 | ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) |    ![](./wiki/v14-banners-on.png)     |
 
@@ -56,13 +56,13 @@ A compendium folder theme overrides the setting for its packs, and the compact l
 
 `applyMinimalCss` replaces the banner with a one-line row.
 
-|        **Prima** — no theme        |     **Dopo** — automatic theme     |    **Caso d'uso** — compact layout    |
+|        **Before** — no theme        |     **After** — automatic theme     |    **Use Case** — compact layout    |
 | :--------------------------------: | :--------------------------------: | :-----------------------------------: |
 | ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) | ![](./wiki/v14-directory-compact.png) |
 
 ### Compact layout with the package name hidden
 
-|        **Prima** — no theme        |     **Dopo** — automatic theme     | **Caso d'uso** — compact layout, package name hidden |
+|        **Before** — no theme        |     **After** — automatic theme     | **Use Case** — compact layout, package name hidden |
 | :--------------------------------: | :--------------------------------: | :--------------------------------------------------: |
 | ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) |    ![](./wiki/v14-combo-auto-compact-source.png)     |
 
@@ -70,13 +70,13 @@ A compendium folder theme overrides the setting for its packs, and the compact l
 
 The third column mixes the three banner states: `D&D Legacy Content` uses `No banner`, `Character Features` and `D&D Modern Content` keep `Default` and follow the world setting, `Items & Spells` shows the `parchment.png` banner and `Monsters` uses `Core banner` to bring the original images back.
 
-|        **Prima** — no theme        |     **Dopo** — automatic theme     | **Caso d'uso** — per-folder overrides |
+|        **Before** — no theme        |     **After** — automatic theme     | **Use Case** — per-folder overrides |
 | :--------------------------------: | :--------------------------------: | :-----------------------------------: |
 | ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) | ![](./wiki/v14-banners-overrides.png) |
 
 ### Automatic theme with the compact layout
 
-|        **Prima** — no theme        |     **Dopo** — automatic theme     | **Caso d'uso** — automatic theme and compact layout |
+|        **Before** — no theme        |     **After** — automatic theme     | **Use Case** — automatic theme and compact layout |
 | :--------------------------------: | :--------------------------------: | :-------------------------------------------------: |
 | ![](./wiki/v14-directory-core.png) | ![](./wiki/v14-directory-auto.png) |       ![](./wiki/v14-combo-auto-compact.png)        |
 
@@ -84,7 +84,7 @@ The third column mixes the three banner states: `D&D Legacy Content` uses `No ba
 
 The pack window follows the theme of its pack: the core header, the automatic one and a theme registered for that pack.
 
-|     **Prima** — core pack window     |      **Dopo** — automatic theme      | **Caso d'uso** — registered theme |
+|     **Before** — core pack window     |      **After** — automatic theme      | **Use Case** — registered theme |
 | :----------------------------------: | :----------------------------------: | :-------------------------------: |
 | ![](./wiki/v14-pack-window-core.png) | ![](./wiki/v14-pack-window-auto.png) |  ![](./wiki/v14-pack-window.png)  |
 
@@ -92,7 +92,7 @@ The pack window follows the theme of its pack: the core header, the automatic on
 
 Foundry has no default counterpart for this window, because the module adds it, so it is shown on its own. The window registers an icon, a color, a banner, a label background and a font family on a compendium folder. The screenshot shows the `Monsters` folder of the dnd5e world with a dragon icon, a teal palette, a dark label background and the `Core banner` option, while `Items & Spells` shows the `parchment.png` banner: the packs stored in those folders use them, while the packs of the other folders keep their own color. A field left empty keeps the folder color or the automatic palette, and the banner list reads both the images shipped with the module and the ones placed in `worlds/<world>/compendium-themer/folders`, which the window rescans on request; it uploads no file. The folder button next to the list opens the Foundry file picker in selection mode (`allowUpload: false`), so any image the client can already serve — `modules/...`, `worlds/...`, `assets/...` — can be chosen without copying it first, and the chosen path joins the list. The module ships three neutral banners, `slate.png`, `parchment.png` and `ink.png`, so the list is never empty, and the first three entries are not files: `Default (world setting)` follows `Hide Compendium Backgrounds`, `No banner` removes the image and `Core banner` restores the one shipped with the pack. Each folder takes two lines: its name with the save and clear buttons, then the five fields under a single legend. The icon field opens the picker described below, the label background pairs its text field with a color swatch, and the font family suggests the families installed in the client.
 
-| **Caso d'uso** — folder themes window |
+| **Use Case** — folder themes window |
 | :-----------------------------------: |
 |   ![](./wiki/v14-folder-themes.png)   |
 
@@ -100,7 +100,7 @@ Foundry has no default counterpart for this window, because the module adds it, 
 
 The icon field opens a picker that searches the Font Awesome icons the client already loaded: the style selector narrows the search, the counter reports how many icons match, and the module bundles no icon font and no icon index.
 
-|  **Caso d'uso** — icon picker   |
+|  **Use Case** — icon picker   |
 | :-----------------------------: |
 | ![](./wiki/v14-icon-picker.png) |
 
@@ -108,7 +108,7 @@ The icon field opens a picker that searches the Font Awesome icons the client al
 
 The settings window lists the registered themes, the compendium backgrounds action it will perform (`Show backgrounds` or `Hide backgrounds`) and the client debug setting, opened from **Configure Settings** → **Compendium Themer settings** or with `openSettings()`.
 
-|  **Caso d'uso** — settings window   |
+|  **Use Case** — settings window   |
 | :---------------------------------: |
 | ![](./wiki/v14-settings-window.png) |
 
