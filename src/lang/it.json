@@ -7,8 +7,8 @@
         "Hint": "Configurazioni"
       },
       "RemoveBanners": {
-        "Name": "Rimuovi le immagini dei banner",
-        "Hint": "Tutte le immagini dei banner dei compendi verranno rimosse."
+        "Name": "Nascondi gli sfondi dei compendi",
+        "Hint": "Nasconde per impostazione predefinita l'immagine di sfondo di ogni compendio. Il tema di una cartella può comunque ripristinare il banner originale o mostrare un'immagine specifica per i suoi compendi."
       },
       "BannerHeight": {
         "Name": "Altezza dei banner",
@@ -57,6 +57,9 @@
       "Disabled": "Disattivo",
       "EnableDebug": "Abilita il registro di debug",
       "DisableDebug": "Disabilita il registro di debug",
+      "BannersLabel": "Sfondi dei compendi",
+      "ShowBanners": "Mostra gli sfondi",
+      "HideBanners": "Nascondi gli sfondi",
       "Note": "Salvato per questo client.",
       "ThemesLabel": "Temi dei moduli registrati",
       "ThemesEmpty": "Nessun tema di modulo è registrato per questo mondo.",
@@ -71,6 +74,7 @@
       "Color": "Colore",
       "OverrideColor": "Usa questo colore al posto di quello della cartella",
       "Banner": "Banner",
+      "BannerHint": "Predefinito segue l'impostazione del mondo, Nessun banner rimuove l'immagine e Banner originale ripristina l'immagine fornita con il compendio. Un file dell'elenco sostituisce l'immagine di tutti i compendi della cartella.",
       "Background": "Sfondo dell'etichetta",
       "Font": "Famiglia di caratteri",
       "Save": "Salva",
@@ -82,6 +86,8 @@
       "Packs": "Pack contenuti direttamente in questa cartella",
       "Saved": "Il tema della cartella è stato salvato.",
       "Cleared": "Il tema della cartella è stato rimosso.",
+      "DefaultBanner": "Predefinito (impostazione del mondo)",
+      "CoreBanner": "Banner originale",
       "NoBanner": "Nessun banner"
     },
     "Warnings": {
@@ -91,6 +97,11 @@
       "Operation": "Operazione «{operation}» non riuscita. Controlla la console del browser per i dettagli."
     },
     "Menus": {
+      "Settings": {
+        "Name": "Impostazioni di Compendium Themer",
+        "Label": "Apri la finestra delle impostazioni",
+        "Hint": "Elenca i temi registrati, l'interruttore di debug del client e i temi delle cartelle dei compendi."
+      },
       "Reset": {
         "Name": "Ripristina le impostazioni predefinite",
         "Label": "Ripristina le impostazioni predefinite",

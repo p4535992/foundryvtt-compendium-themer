@@ -57,7 +57,7 @@
 
                 <label class="folder-themes__field">
                     <span>{{localize ../labels.banner}}</span>
-                    <select name="bannerImage">
+                    <select name="bannerImage" title="{{localize ../labels.bannerHint}}">
                         {{#each banners}}
                         {{#if selected}}
                         <option value="{{ value }}" selected>{{ label }}</option>

@@ -19,6 +19,8 @@ All notable changes to this module are documented in this file. Group entries un
 - Per-folder themes: an icon, a color, a banner, a label background and a font family registered on a compendium folder and applied to every pack inside it, subfolders included. The theme is stored on the `Folder` document under the `compendium-themer.theme` flag, so it travels with the world; a blank field keeps the folder color or the automatic palette, and a theme registered for one exact pack still wins.
 - A folder theme window, opened from the settings window or with `openFolderThemes()`, that lists the compendium folders and the banner images available to them: the three neutral banners shipped in `assets/folders` and the ones uploaded in `worlds/<world>/compendium-themer/folders`, which the window creates on demand and rescans on request.
 - The public `getFolderThemes()`, `getFolderTheme(folderId)`, `setFolderTheme(folderId, theme)` and `removeFolderTheme(folderId)` methods, plus a `compendium-themer.folderThemesChanged` hook.
+- A `Hide Compendium Backgrounds` world setting, enabled by default, that hides the banner image of every compendium pack while keeping the label, the icon and the source footer, plus a `Show backgrounds` / `Hide backgrounds` toggle in the settings window.
+- Three banner values that a compendium folder theme can store instead of an image path: `Default (world setting)` follows the world setting, `No banner` removes the background and `Core banner` restores the image shipped with the pack, so a single folder can override the world default.
 - An Italian translation of the settings, the settings window and the reset dialog.
 
 ### Changed
@@ -28,8 +30,9 @@ All notable changes to this module are documented in this file. Group entries un
 - The module id, title and version are authored only in `src/module.json`, `package.json` and `src/scripts/constants.js`; paths, translation keys and style scoping derive from them.
 - Translations moved from `src/languages/*.json` to `src/lang/*.json` and now use the `__MODULE_ID__` root, which the build replaces with the module id.
 - Styles moved from `src/styles/compendium-themer.css` to `src/styles/module.scss`, built into `styles/module.css`.
-- The banner height, label alignment, source visibility, banner removal and compact layout settings are restricted to the GM, like the other world settings.
-- The compact layout, hidden source and hidden banners are applied through marker classes derived from the module id instead of inline styles.
+- The banner height, label alignment, source visibility, background visibility and compact layout settings are restricted to the GM, like the other world settings.
+- The compendium backgrounds are hidden by default: the `removeBanners` setting now starts enabled, so a fresh world reads as a list and each compendium folder can bring the original banner back with `Core banner` or show its own image.
+- The hidden backgrounds are applied per directory entry with the recorded inline style, instead of a marker class on the directory root, so one entry can keep its banner while the others hide it.
 - `addModule` and `removeModule` validate their input and return the stored theme map.
 - The reset settings menu opens a `DialogV2` confirmation instead of a `FormApplication` dialog.
 - The README is now a concise feature overview with Foundry 14 screenshots of the `dnd5e` directory, instead of the template source and distribution guides.
@@ -55,7 +58,7 @@ All notable changes to this module are documented in this file. Group entries un
 - An empty `iconText` keeps the icon chosen by the core instead of removing it.
 - Adding or removing a theme repaints the compendium directory on every client, including the player sessions that receive the world setting, and a removed theme leaves no inline style behind.
 - A theme change now also repaints the pack windows that are already open, which the directory pass cannot reach.
-- The documented luminance floor of the automatic palette matches the measured colors: every entry stays at or above 0.40.
+- The documented luminance floor of the automatic palette matches the measured colors: every entry stays at or above 0.25, which keeps a 4.5:1 contrast against the dark directory background and leaves a folder color saturated enough to be recognized.
 
 ## [12.0.0]
 

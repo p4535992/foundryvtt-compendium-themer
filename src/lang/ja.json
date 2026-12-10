@@ -7,8 +7,8 @@
         "Hint": "設定"
       },
       "RemoveBanners": {
-        "Name": "バナー画像を削除",
-        "Hint": "すべての辞典のバナー画像を削除（非表示に）します。"
+        "Name": "辞典の背景を隠す",
+        "Hint": "既定で各辞典のバナー画像を非表示にします。フォルダテーマでは元のバナーを復元したり、そのフォルダ専用の画像を表示したりできます。"
       },
       "BannerHeight": {
         "Name": "バナー高さ",
@@ -57,6 +57,9 @@
       "Disabled": "Disabled",
       "EnableDebug": "Enable debug logging",
       "DisableDebug": "Disable debug logging",
+      "BannersLabel": "Compendium backgrounds",
+      "ShowBanners": "Show backgrounds",
+      "HideBanners": "Hide backgrounds",
       "Note": "Saved for this client.",
       "ThemesLabel": "Registered module themes",
       "ThemesEmpty": "No module theme is registered for this world.",
@@ -71,6 +74,7 @@
       "Color": "Color",
       "OverrideColor": "Use this color instead of the folder color",
       "Banner": "Banner",
+      "BannerHint": "Default follows the world setting, No banner removes the image and Core banner restores the image shipped with the pack. A listed file replaces the image of every pack in the folder.",
       "Background": "Label background",
       "Font": "Font family",
       "Save": "Save",
@@ -82,6 +86,8 @@
       "Packs": "Packs stored directly in this folder",
       "Saved": "The folder theme was saved.",
       "Cleared": "The folder theme was removed.",
+      "DefaultBanner": "Default (world setting)",
+      "CoreBanner": "Core banner",
       "NoBanner": "No banner"
     },
     "Warnings": {
@@ -91,6 +97,11 @@
       "Operation": "{operation} failed. See the browser console for details."
     },
     "Menus": {
+      "Settings": {
+        "Name": "Compendium Themer settings",
+        "Label": "Open the settings window",
+        "Hint": "Lists the registered themes, the client debug toggle and the compendium folder themes."
+      },
       "Reset": {
         "Name": "設定をデフォルトにリセット",
         "Label": "設定をデフォルトにリセット",

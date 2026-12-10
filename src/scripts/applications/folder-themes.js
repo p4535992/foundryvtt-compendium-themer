@@ -11,7 +11,13 @@ import {
   clearAssetCache,
   ensureUserAssetFolder,
 } from "../features/compendium-theming/asset-library.js";
-import { listFolderThemes, removeFolderTheme, setFolderTheme } from "../features/compendium-theming/folder-theme.js";
+import {
+  listFolderThemes,
+  removeFolderTheme,
+  setFolderTheme,
+  BANNER_CORE,
+  BANNER_NONE,
+} from "../features/compendium-theming/folder-theme.js";
 import { refreshOpenPackWindows, refreshTheming } from "../features/compendium-theming/hooks.js";
 import { logger, reportError } from "../logger.js";
 
@@ -35,19 +41,30 @@ function baseName(path) {
 
 /**
  * Build the banner options of one folder.
+ *
+ * The first three entries are not file paths: `default` follows the world
+ * setting, `none` removes the background and `core` restores the image shipped
+ * with the pack. The uploaded and bundled images follow, so a folder can pick
+ * one exact banner instead.
  * @param {FolderThemeEntry} entry
  * @param {FolderAssetIndex} assets
- * @param {string} noneLabel
+ * @param {{default: string, none: string, core: string}} labels
  * @returns {{value: string, label: string, selected: boolean}[]}
  */
-function bannerOptions(entry, assets, noneLabel) {
+function bannerOptions(entry, assets, labels) {
   const current = entry.theme.bannerImage ?? "";
   const paths = [...assets.bundled, ...assets.user];
-  const options = [{ value: "", label: noneLabel, selected: !current }];
+  const options = [
+    { value: "", label: labels.default, selected: !current },
+    { value: BANNER_NONE, label: labels.none, selected: current === BANNER_NONE },
+    { value: BANNER_CORE, label: labels.core, selected: current === BANNER_CORE },
+  ];
   for (const path of paths) {
     options.push({ value: path, label: baseName(path), selected: path === current });
   }
-  if (current && !paths.includes(current)) options.push({ value: current, label: current, selected: true });
+  const isSentinel = current === BANNER_NONE || current === BANNER_CORE;
+  if (current && !isSentinel && !paths.includes(current))
+    options.push({ value: current, label: current, selected: true });
   return options;
 }
 
@@ -85,14 +102,25 @@ export class FolderThemesApplication extends HandlebarsApplicationMixin(Applicat
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const assets = await listFolderAssets();
-    const noneLabel = globalThis.game?.i18n?.localize?.(translationKey("FolderThemes.NoBanner")) ?? "—";
+    /**
+     * Localize one folder theme label, falling back outside Foundry.
+     * @param {string} key
+     * @param {string} fallback
+     * @returns {string}
+     */
+    const localize = (key, fallback) => globalThis.game?.i18n?.localize?.(translationKey(key)) ?? fallback;
+    const bannerLabels = {
+      default: localize("FolderThemes.DefaultBanner", "Default"),
+      none: localize("FolderThemes.NoBanner", "None"),
+      core: localize("FolderThemes.CoreBanner", "Core banner"),
+    };
     const folders = listFolderThemes().map((entry) => ({
       ...entry,
       icon: entry.theme.iconText || DEFAULT_FOLDER_ICON,
       colorValue: entry.theme.colorText || entry.color || DEFAULT_FOLDER_COLOR,
       overrideColor: Boolean(entry.theme.colorText),
       hasTheme: Object.keys(entry.theme).length > 0,
-      banners: bannerOptions(entry, assets, noneLabel),
+      banners: bannerOptions(entry, assets, bannerLabels),
     }));
     return {
       ...context,
@@ -105,6 +133,7 @@ export class FolderThemesApplication extends HandlebarsApplicationMixin(Applicat
         color: translationKey("FolderThemes.Color"),
         overrideColor: translationKey("FolderThemes.OverrideColor"),
         banner: translationKey("FolderThemes.Banner"),
+        bannerHint: translationKey("FolderThemes.BannerHint"),
         background: translationKey("FolderThemes.Background"),
         font: translationKey("FolderThemes.Font"),
         save: translationKey("FolderThemes.Save"),

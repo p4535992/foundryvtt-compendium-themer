@@ -67,14 +67,14 @@ Adds or replaces the themes owned by one module and repaints the rendered direct
 
 A `Theme` object accepts these optional fields. `dataPack` is required and must look like `module.pack`.
 
-| Field                 | Type     | Description                                                                     |
-| --------------------- | -------- | ------------------------------------------------------------------------------- |
-| `dataPack`            | `string` | Pack reference, for example `mmm.mmmm`.                                         |
-| `colorText`           | `string` | CSS color applied to the pack label, for example `#ff5252`.                     |
-| `iconText`            | `string` | Font Awesome classes applied to the pack icon, for example `fa-solid fa-ghost`. |
-| `bannerImage`         | `string` | Image path used as the pack banner.                                             |
-| `backgroundColorText` | `string` | CSS background applied behind the label, for example `#ece9df`.                 |
-| `fontFamilyText`      | `string` | CSS font family applied to the label.                                           |
+| Field                 | Type     | Description                                                                                 |
+| --------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `dataPack`            | `string` | Pack reference, for example `mmm.mmmm`.                                                     |
+| `colorText`           | `string` | CSS color applied to the pack label, for example `#ff5252`.                                 |
+| `iconText`            | `string` | Font Awesome classes applied to the pack icon, for example `fa-solid fa-ghost`.             |
+| `bannerImage`         | `string` | Image path used as the pack banner, or `none` to hide it and `core` to keep the core image. |
+| `backgroundColorText` | `string` | CSS background applied behind the label, for example `#ece9df`.                             |
+| `fontFamilyText`      | `string` | CSS font family applied to the label.                                                       |
 
 Returns a promise for the stored theme map. Invalid input rejects with a `TypeError`.
 
@@ -145,13 +145,22 @@ Returns the theme stored on one folder, or `null` when the folder carries none.
 
 Stores the theme of one folder and repaints the directory and the opened pack windows. A blank field is removed, so the folder keeps the folder color or the automatic palette for that field.
 
-| Field                 | Type     | Description                                                    |
-| --------------------- | -------- | -------------------------------------------------------------- |
-| `colorText`           | `string` | Color used as the palette base of the packs inside the folder. |
-| `iconText`            | `string` | Font Awesome classes applied to the packs inside the folder.   |
-| `bannerImage`         | `string` | Image path used as the banner of the packs inside the folder.  |
-| `backgroundColorText` | `string` | CSS background applied behind the labels inside the folder.    |
-| `fontFamilyText`      | `string` | CSS font family applied to the labels inside the folder.       |
+| Field                 | Type     | Description                                                                                                                      |
+| --------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `colorText`           | `string` | Color used as the palette base of the packs inside the folder.                                                                   |
+| `iconText`            | `string` | Font Awesome classes applied to the packs inside the folder.                                                                     |
+| `bannerImage`         | `string` | Image path used as the banner of the packs inside the folder, or one of the `default`, `none` and `core` values described below. |
+| `backgroundColorText` | `string` | CSS background applied behind the labels inside the folder.                                                                      |
+| `fontFamilyText`      | `string` | CSS font family applied to the labels inside the folder.                                                                         |
+
+`bannerImage` also accepts two values that are not file paths:
+
+| Value  | Effect                                                                               |
+| ------ | ------------------------------------------------------------------------------------ |
+| `none` | Hides the background of the packs inside the folder.                                 |
+| `core` | Restores the image shipped with the pack, even when the world hides the backgrounds. |
+
+An empty string removes the field, so the folder follows the `removeBanners` world setting, which hides the backgrounds by default; the window labels that state `Default (world setting)`.
 
 ```js
 const api = game.modules.get("compendium-themer").api;
@@ -160,6 +169,7 @@ await api.setFolderTheme(monsters.id, {
     iconText: "fa-solid fa-dragon",
     colorText: "#0f766e",
     backgroundColorText: "#0b2b2a",
+    bannerImage: "core",
 });
 ```
 

@@ -93,7 +93,7 @@ The theming lives in `src/scripts/features/compendium-theming/`: `hooks.js` regi
 2. the hue forced by the `autoThemeHue` world setting, when it is not `-1`;
 3. the hue assigned to the package of the pack.
 
-The package hues are spread over 24 buckets of fifteen degrees by `assignPackageHues`, which probes the next free bucket when two packages collide, so two systems never share a hue and every client derives the same assignment from the same set of packages. The pack id then shifts the hue by a few degrees and picks one of the lightness steps, while the luminance floor keeps every label at or above 0.40. The saturation comes from the folder color when it is used and from the `autoThemeSaturation` world setting otherwise. The icon comes from the pack id segment, then from the name rules, then from the document type.
+The package hues are spread over 24 buckets of fifteen degrees by `assignPackageHues`, which probes the next free bucket when two packages collide, so two systems never share a hue and every client derives the same assignment from the same set of packages. The pack id then shifts the hue by a few degrees and picks one of the lightness steps, while the luminance floor keeps every label at or above 0.25: that is a 4.5:1 contrast against the dark directory background, and it leaves a folder color saturated enough to be recognized instead of washing it out to a pastel tint. The saturation comes from the folder color when it is used and from the `autoThemeSaturation` world setting otherwise. The icon comes from the pack id segment, then from the name rules, then from the document type.
 
 ### Compendium folder themes
 
@@ -106,6 +106,17 @@ The resolution order of one pack is therefore:
 3. the derived automatic theme, which already follows the folder color.
 
 `asset-library.js` lists the banners available to the window. It reads the three neutral banners shipped in `assets/folders` and the images uploaded in the world folder `worlds/<world>/compendium-themer/folders`, browsing them with `foundry.applications.apps.FilePicker.implementation` and caching the result until the GM asks for a new scan. The window creates the world folder on demand, so the GM can upload a banner without leaving Foundry.
+
+### Compendium backgrounds
+
+`dom.js` resolves the banner of every directory entry in `resolveBanner`, so the world setting and the folder theme meet in one place:
+
+1. `bannerImage: "none"` hides the background of the packs inside that folder;
+2. `bannerImage: "core"` restores the image shipped with the pack, even when the world hides it;
+3. any other `bannerImage` value is a file path and replaces the image;
+4. without a banner field the `removeBanners` world setting decides, and it defaults to `true`.
+
+The two sentinel values are plain strings, so `normalizeFolderTheme` keeps them and they never collide with an uploaded path. The hidden background is written as a recorded inline `display: none` on the entry banner, which `resetTheming` restores before the next application; the directory root no longer carries a marker class for it, so one entry can keep its banner while the others hide it. `applyPackHeader` skips both sentinels, because the opened pack window already renders the core image and `url('none')` would break it. The compact layout still hides every banner through its own rule, whatever the setting says.
 
 ## Settings application, localization, and styles
 

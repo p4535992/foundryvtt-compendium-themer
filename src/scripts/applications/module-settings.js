@@ -8,7 +8,13 @@
 import { getModuleVersion, MODULE_ID, MODULE_PATH, MODULE_TITLE, translationKey } from "../constants.js";
 import { countThemedPacks, summarizeThemes } from "../features/compendium-theming/theme-store.js";
 import { reportError } from "../logger.js";
-import { getDebugEnabled, getIssueTrackerUrl, setDebugEnabled } from "../settings.js";
+import {
+  getBannersHidden,
+  getDebugEnabled,
+  getIssueTrackerUrl,
+  setBannersHidden,
+  setDebugEnabled,
+} from "../settings.js";
 import { openFolderThemes as openFolderThemesWindow } from "./folder-themes.js";
 
 /** @type {{ApplicationV2: SettingsApplicationConstructor, HandlebarsApplicationMixin: (base: SettingsApplicationConstructor) => SettingsApplicationConstructor}} */
@@ -27,6 +33,8 @@ export class ModuleSettingsApplication extends HandlebarsApplicationMixin(Applic
     actions: {
       /** Handle the debug toggle button in the rendered form. */
       toggleDebug: ModuleSettingsApplication.toggleDebug,
+      /** Hide or restore the compendium backgrounds of the world. */
+      toggleBanners: ModuleSettingsApplication.toggleBanners,
       /** Open the window that registers a theme on the compendium folders. */
       openFolderThemes: ModuleSettingsApplication.openFolderThemes,
     },
@@ -44,12 +52,14 @@ export class ModuleSettingsApplication extends HandlebarsApplicationMixin(Applic
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const enabled = getDebugEnabled();
+    const hideBanners = getBannersHidden();
     return {
       ...context,
       moduleTitle: MODULE_TITLE,
       version: getModuleVersion(),
       icon: `${MODULE_PATH}/assets/module-icon.svg`,
       enabled,
+      hideBanners,
       issueTrackerUrl: getIssueTrackerUrl(),
       themes: summarizeThemes(),
       themeCount: countThemedPacks(),
@@ -59,6 +69,8 @@ export class ModuleSettingsApplication extends HandlebarsApplicationMixin(Applic
         setting: translationKey("Application.DebugLabel"),
         status: translationKey(enabled ? "Application.Enabled" : "Application.Disabled"),
         toggle: translationKey(enabled ? "Application.DisableDebug" : "Application.EnableDebug"),
+        banners: translationKey("Application.BannersLabel"),
+        bannersToggle: translationKey(hideBanners ? "Application.ShowBanners" : "Application.HideBanners"),
         reportIssue: translationKey("Settings.ReportIssue"),
         note: translationKey("Application.Note"),
         themes: translationKey("Application.ThemesLabel"),
@@ -83,6 +95,25 @@ export class ModuleSettingsApplication extends HandlebarsApplicationMixin(Applic
       await this.render({ force: false });
     } catch (error) {
       reportError("Updating debug logging", error);
+    } finally {
+      target.disabled = false;
+    }
+  }
+
+  /**
+   * Hide or restore the compendium backgrounds and refresh the settings window.
+   * @param {Event} event
+   * @param {HTMLButtonElement} target
+   * @returns {Promise<void>}
+   */
+  static async toggleBanners(event, target) {
+    event.preventDefault();
+    target.disabled = true;
+    try {
+      await setBannersHidden(!getBannersHidden());
+      await this.render({ force: false });
+    } catch (error) {
+      reportError("Updating the compendium background setting", error);
     } finally {
       target.disabled = false;
     }

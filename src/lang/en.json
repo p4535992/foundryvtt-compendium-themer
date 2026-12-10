@@ -7,8 +7,8 @@
         "Hint": "Configurations"
       },
       "RemoveBanners": {
-        "Name": "Remove Banner Images",
-        "Hint": "All compendium banner images will be removed."
+        "Name": "Hide Compendium Backgrounds",
+        "Hint": "Hides the banner image of every compendium pack by default. A compendium folder theme can still restore the core banner or show a specific image for its packs."
       },
       "BannerHeight": {
         "Name": "Banners Height",
@@ -57,6 +57,9 @@
       "Disabled": "Disabled",
       "EnableDebug": "Enable debug logging",
       "DisableDebug": "Disable debug logging",
+      "BannersLabel": "Compendium backgrounds",
+      "ShowBanners": "Show backgrounds",
+      "HideBanners": "Hide backgrounds",
       "Note": "Saved for this client.",
       "ThemesLabel": "Registered module themes",
       "ThemesEmpty": "No module theme is registered for this world.",
@@ -71,6 +74,7 @@
       "Color": "Color",
       "OverrideColor": "Use this color instead of the folder color",
       "Banner": "Banner",
+      "BannerHint": "Default follows the world setting, No banner removes the image and Core banner restores the image shipped with the pack. A listed file replaces the image of every pack in the folder.",
       "Background": "Label background",
       "Font": "Font family",
       "Save": "Save",
@@ -82,6 +86,8 @@
       "Packs": "Packs stored directly in this folder",
       "Saved": "The folder theme was saved.",
       "Cleared": "The folder theme was removed.",
+      "DefaultBanner": "Default (world setting)",
+      "CoreBanner": "Core banner",
       "NoBanner": "No banner"
     },
     "Warnings": {
@@ -91,6 +97,11 @@
       "Operation": "{operation} failed. See the browser console for details."
     },
     "Menus": {
+      "Settings": {
+        "Name": "Compendium Themer settings",
+        "Label": "Open the settings window",
+        "Hint": "Lists the registered themes, the client debug toggle and the compendium folder themes."
+      },
       "Reset": {
         "Name": "Reset settings to default",
         "Label": "Reset Settings To Default",

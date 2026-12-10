@@ -31,6 +31,8 @@ import {
   userAssetPath,
 } from "../src/scripts/features/compendium-theming/asset-library.js";
 import {
+  BANNER_CORE,
+  BANNER_NONE,
   folderThemeChain,
   getFolderTheme,
   listFolderThemes,
@@ -119,10 +121,15 @@ test("lifecycle exposes the public API after services are ready", async (t) => {
     ],
   );
   assert.ok(registered.every((entry) => entry.namespace === MODULE_ID));
-  assert.equal(menus.length, 1);
-  assert.equal(menus[0].key, "resetAllSettings");
-  assert.equal(typeof menus[0].options.type, "function");
-  assert.ok(menus[0].options.type.prototype instanceof ApplicationV2);
+  assert.equal(menus.length, 2);
+  assert.deepEqual(
+    menus.map((entry) => entry.key),
+    ["settingsWindow", "resetAllSettings"],
+  );
+  for (const menu of menus) {
+    assert.equal(typeof menu.options.type, "function");
+    assert.ok(menu.options.type.prototype instanceof ApplicationV2);
+  }
   assert.equal(typeof renderHooks.get("renderSettingsConfig"), "function");
   assert.equal(typeof renderHooks.get("renderCompendiumDirectory"), "function");
   assert.equal(typeof renderHooks.get("renderCompendium"), "function");
@@ -264,10 +271,11 @@ test("the public API reports the installed package version", (t) => {
   assert.equal(controller.api.version, "2.3.4");
 });
 
-test("the settings application manages the real client debug setting", async (t) => {
+test("the settings application manages the client debug and banner settings", async (t) => {
   const previousGame = globalThis.game;
   const previousFoundry = globalThis.foundry;
   let debug = false;
+  let hideBanners = true;
   const writes = [];
   const renders = [];
   class ApplicationV2 {
@@ -288,12 +296,14 @@ test("the settings application manages the real client debug setting", async (t)
       get(namespace, key) {
         assert.equal(namespace, MODULE_ID);
         if (key === "configurations") return {};
+        if (key === "removeBanners") return hideBanners;
         assert.equal(key, "debug");
         return debug;
       },
       async set(namespace, key, value) {
         writes.push({ namespace, key, value });
-        debug = value;
+        if (key === "removeBanners") hideBanners = value;
+        else debug = value;
         return value;
       },
     },
@@ -314,6 +324,9 @@ test("the settings application manages the real client debug setting", async (t)
   assert.equal(context.issueTrackerUrl, "https://github.com/example/renamed-module/issues");
   assert.equal(context.labels.reportIssue, translationKey("Settings.ReportIssue"));
   assert.equal(context.labels.toggle, translationKey("Application.EnableDebug"));
+  assert.equal(context.hideBanners, true);
+  assert.equal(context.labels.banners, translationKey("Application.BannersLabel"));
+  assert.equal(context.labels.bannersToggle, translationKey("Application.ShowBanners"));
   assert.equal(ModuleSettingsApplication.DEFAULT_OPTIONS.id, `${MODULE_ID}-settings`);
   assert.equal(ModuleSettingsApplication.PARTS.content.template, `${MODULE_PATH}/templates/module-settings.hbs`);
 
@@ -331,6 +344,20 @@ test("the settings application manages the real client debug setting", async (t)
   }
   assert.equal(refreshed.enabled, true);
   assert.equal(refreshed.labels.toggle, translationKey("Application.DisableDebug"));
+
+  const bannerButton = { disabled: false };
+  await ModuleSettingsApplication.toggleBanners.call(
+    application,
+    { preventDefault: () => (prevented = true) },
+    bannerButton,
+  );
+  assert.equal(bannerButton.disabled, false);
+  assert.equal(hideBanners, false);
+  assert.deepEqual(writes.at(-1), { namespace: MODULE_ID, key: "removeBanners", value: false });
+  assert.deepEqual(renders, [{ force: false }, { force: false }]);
+  const shown = await application._prepareContext({});
+  assert.equal(shown.hideBanners, false);
+  assert.equal(shown.labels.bannersToggle, translationKey("Application.HideBanners"));
 });
 
 test("the fallback preserves method context, arguments, return values, and an inherited method", (t) => {
@@ -538,7 +565,7 @@ test("a colored compendium folder and the hue setting drive the palette", () => 
   });
 
   // A grey folder still yields readable shades.
-  assert.ok(relativeLuminance(colorForPack("acme.items", { folderColor: "#808080" })) >= 0.4);
+  assert.ok(relativeLuminance(colorForPack("acme.items", { folderColor: "#808080" })) >= 0.25);
 
   // An unreadable value falls back to the package hue.
   assert.equal(paletteForPack("acme.items", { hues, folderColor: "not-a-color" }).hue, hues.get("acme"));
@@ -703,7 +730,7 @@ test("the automatic palette keeps a readable relative luminance", () => {
 
   for (const color of colors) {
     assert.match(color, /^#[0-9a-f]{6}$/u);
-    assert.ok(relativeLuminance(color) >= 0.4, `${color} is too dark for the pack label`);
+    assert.ok(relativeLuminance(color) >= 0.25, `${color} is too dark for the pack label`);
   }
 });
 
@@ -734,6 +761,10 @@ test("a folder theme keeps the known fields and drops the blank ones", () => {
   assert.deepEqual(normalizeFolderTheme({ iconText: " fa-solid fa-book ", colorText: "", extra: "x" }), {
     iconText: "fa-solid fa-book",
   });
+  // The banner sentinels are plain strings, so they survive the normalization
+  // and the directory can tell them apart from an uploaded image path.
+  assert.deepEqual(normalizeFolderTheme({ bannerImage: "none" }), { bannerImage: BANNER_NONE });
+  assert.deepEqual(normalizeFolderTheme({ bannerImage: "core" }), { bannerImage: BANNER_CORE });
 });
 
 test("a folder theme fills the fields it sets and keeps the derived shades", () => {

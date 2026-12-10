@@ -178,10 +178,6 @@
     display: none !important;
 }
 
-.#{$module-id}-hide-banners .compendium-banner {
-    display: none !important;
-}
-
 // The compact layout replaces the banner with a single row. Foundry 13 and 14
 // position the label and the footer over the banner, so both are reset to the
 // normal flow before the row is built.

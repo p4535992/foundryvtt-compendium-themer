@@ -10,14 +10,13 @@
 /** @import { Theme, ThemeMap, ThemeOptions } from "../../types.js" */
 
 import { MODULE_ID } from "../../constants.js";
+import { BANNER_CORE, BANNER_NONE } from "./folder-theme.js";
 import { isPackId } from "./pack-id.js";
 
 /** Class toggled on a directory root to enable the compact layout. */
 export const MINIMAL_CLASS = `${MODULE_ID}-minimal`;
 /** Class toggled on a directory root to hide the pack source footer. */
 export const HIDE_SOURCE_CLASS = `${MODULE_ID}-hide-source`;
-/** Class toggled on a directory root to hide the pack banner images. */
-export const HIDE_BANNERS_CLASS = `${MODULE_ID}-hide-banners`;
 /** Attribute that marks an element written by this module. */
 export const THEMED_ATTRIBUTE = `data-${MODULE_ID}-themed`;
 
@@ -44,7 +43,7 @@ export const DEFAULT_OPTIONS = Object.freeze({
   bannerHeight: 70,
   labelAlignment: "center",
   hideSource: false,
-  removeBanners: false,
+  removeBanners: true,
   applyMinimalCss: false,
   autoTheme: true,
 });
@@ -160,7 +159,7 @@ export function resetTheming(root = globalThis.document) {
   elements.push(...queryAll(root, THEMED_SELECTOR));
   for (const element of elements) restoreElement(element);
   for (const directory of findDirectoryRoots(root)) {
-    for (const name of [MINIMAL_CLASS, HIDE_SOURCE_CLASS, HIDE_BANNERS_CLASS]) directory.classList.remove(name);
+    for (const name of [MINIMAL_CLASS, HIDE_SOURCE_CLASS]) directory.classList.remove(name);
   }
 }
 
@@ -259,13 +258,57 @@ function applyLabelAlignment(entry, alignment) {
 }
 
 /**
- * Theme one directory entry.
- * @param {Element} entry
- * @param {Theme} theme
+ * Resolve the banner of one entry.
+ *
+ * A folder theme wins over the world setting: `none` removes the background and
+ * `core` restores the image shipped with the pack, while a file path shows that
+ * image. Without a theme the `removeBanners` setting decides, so a world hides
+ * every background by default and each folder can opt back in.
+ * @param {Theme | undefined} theme
+ * @param {ThemeOptions} options
+ * @returns {string} A file path, `BANNER_NONE` or `BANNER_CORE`.
+ */
+function resolveBanner(theme, options) {
+  const value = theme?.bannerImage;
+  if (value === BANNER_NONE || value === BANNER_CORE) return value;
+  if (value) return value;
+  return options.removeBanners ? BANNER_NONE : BANNER_CORE;
+}
+
+/**
+ * Show, hide or replace the banner image of one entry.
+ * @param {Element | null} banner
+ * @param {Theme | undefined} theme
+ * @param {ThemeOptions} options
  * @returns {void}
  */
-function themeEntry(entry, theme) {
-  applyBannerImage(entry.querySelector(".compendium-banner") ?? entry.querySelector("img"), theme.bannerImage);
+function applyBanner(banner, theme, options) {
+  if (!(banner instanceof HTMLElement)) return;
+  const resolved = resolveBanner(theme, options);
+  if (resolved === BANNER_NONE) {
+    setStyle(banner, "display", "none");
+    return;
+  }
+  if (resolved !== BANNER_CORE) applyBannerImage(banner, resolved);
+}
+
+/**
+ * Theme one directory entry.
+ * @param {Element} entry
+ * @param {Theme | undefined} theme
+ * @param {ThemeOptions} options
+ * @returns {void}
+ */
+function themeEntry(entry, theme, options) {
+  const banner = entry.querySelector(".compendium-banner");
+  if (banner instanceof HTMLElement) {
+    applyBanner(banner, theme, options);
+  } else if (theme?.bannerImage && theme.bannerImage !== BANNER_NONE && theme.bannerImage !== BANNER_CORE) {
+    // Legacy markup without a dedicated banner element: only an explicit image
+    // reaches the entry image, so the world setting never hides an unrelated one.
+    applyBannerImage(entry.querySelector("img"), theme.bannerImage);
+  }
+  if (!theme) return;
 
   const label = entry.querySelector(".compendium-name") ?? entry.querySelector("h3");
   if (label instanceof HTMLElement) applyLabelStyle(label, theme);
@@ -287,11 +330,12 @@ function themeEntry(entry, theme) {
  */
 export function applyPackHeader(container, theme) {
   const banner = container.querySelector(".header-banner");
-  if (banner instanceof HTMLElement && theme.bannerImage) {
+  const image = theme.bannerImage;
+  if (banner instanceof HTMLElement && image && image !== BANNER_NONE && image !== BANNER_CORE) {
     // The core renders the pack banner as an image when the pack declares one,
     // so the theme image replaces it; the background covers packs without one.
-    applyBannerImage(banner.querySelector("img"), theme.bannerImage);
-    setStyle(banner, "background-image", `url('${theme.bannerImage}')`);
+    applyBannerImage(banner.querySelector("img"), image);
+    setStyle(banner, "background-image", `url('${image}')`);
     setStyle(banner, "background-repeat", "no-repeat");
     setStyle(banner, "background-position", "center");
     setStyle(banner, "background-size", "cover");
@@ -320,7 +364,6 @@ export function applyPackHeader(container, theme) {
 function themeDirectory(directory, index, options, themed) {
   toggleClass(directory, MINIMAL_CLASS, Boolean(options.applyMinimalCss));
   toggleClass(directory, HIDE_SOURCE_CLASS, Boolean(options.hideSource));
-  toggleClass(directory, HIDE_BANNERS_CLASS, Boolean(options.removeBanners));
 
   const alignment = options.applyMinimalCss ? "start" : options.labelAlignment;
   for (const entry of queryAll(directory, "[data-pack]")) {
@@ -328,8 +371,9 @@ function themeDirectory(directory, index, options, themed) {
     if (!options.applyMinimalCss) setStyle(entry, "height", `${options.bannerHeight}px`);
     applyLabelAlignment(entry, alignment);
     themed.add(entry);
-    const theme = index.get(entry.getAttribute("data-pack"));
-    if (theme) themeEntry(entry, theme);
+    // Entries without a theme still go through the banner resolution, because
+    // the world setting hides the background of every pack by default.
+    themeEntry(entry, index.get(entry.getAttribute("data-pack")), options);
   }
 }
 
@@ -360,6 +404,6 @@ export function applyThemes(root = globalThis.document, { themes = {}, options =
     const theme = index.get(container.getAttribute("data-pack"));
     if (!theme) continue;
     if (container.querySelector(".header-banner")) applyPackHeader(container, theme);
-    else themeEntry(container, theme);
+    else themeEntry(container, theme, resolvedOptions);
   }
 }

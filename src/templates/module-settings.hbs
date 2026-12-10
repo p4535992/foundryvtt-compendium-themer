@@ -14,6 +14,14 @@
         <strong>{{localize labels.status}}</strong>
     </div>
 
+    <div class="module-settings__setting">
+        <span>{{localize labels.banners}}</span>
+        <button type="button" data-action="toggleBanners" aria-pressed="{{ hideBanners }}">
+            <i class="fa-solid fa-image" aria-hidden="true"></i>
+            {{localize labels.bannersToggle}}
+        </button>
+    </div>
+
     <section class="module-settings__themes">
         <h3>{{localize labels.themes}}</h3>
         {{#if themes.length}}

@@ -42,7 +42,7 @@ export function readThemeOptions() {
     bannerHeight: Number.isFinite(bannerHeight) && bannerHeight > 0 ? bannerHeight : 70,
     labelAlignment: String(read("labelAlignment", "center")),
     hideSource: Boolean(read("hideSource", false)),
-    removeBanners: Boolean(read("removeBanners", false)),
+    removeBanners: Boolean(read("removeBanners", true)),
     applyMinimalCss: Boolean(read("applyMinimalCss", false)),
     autoTheme: Boolean(read("autoTheme", true)),
     autoThemeHue: Number.isFinite(autoThemeHue) ? autoThemeHue : -1,

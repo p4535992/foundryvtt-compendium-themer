@@ -34,6 +34,22 @@ export const FOLDER_THEME_FIELDS = Object.freeze([
 export const MAX_FOLDER_DEPTH = 10;
 
 /**
+ * Banner value that removes the background image of the packs inside a folder.
+ *
+ * The value is not a file path, so it never collides with an uploaded image; it
+ * overrides the `removeBanners` world setting for the folder that stores it.
+ */
+export const BANNER_NONE = "none";
+
+/**
+ * Banner value that restores the image shipped with the pack.
+ *
+ * It overrides the `removeBanners` world setting, so a folder can re-enable the
+ * background that the world hides by default.
+ */
+export const BANNER_CORE = "core";
+
+/**
  * Keep only the known string fields of one folder theme.
  *
  * Blank values are dropped instead of stored, so an empty input clears the

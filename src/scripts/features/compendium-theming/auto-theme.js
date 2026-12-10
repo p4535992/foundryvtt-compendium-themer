@@ -39,8 +39,14 @@ export const DEFAULT_PALETTE = Object.freeze({ hue: -1, saturation: 60 });
 const HUE_BUCKETS = 24;
 /** Half of the hue spread, in degrees, applied around the package hue. */
 const HUE_SPREAD = 4;
-/** Lowest relative luminance a derived color keeps for the pack label. */
-const MIN_LUMINANCE = 0.4;
+/**
+ * Lowest relative luminance a derived color keeps for the pack label.
+ *
+ * The floor keeps a 4.5:1 contrast against the dark directory background while
+ * leaving a folder color saturated enough to be recognized: a higher floor turns
+ * every dark red or blue into a pastel tint.
+ */
+const MIN_LUMINANCE = 0.25;
 /** Lowest and highest lightness tried before the luminance floor is enforced. */
 const LIGHTNESS_RANGE = Object.freeze({ min: 0.6, max: 0.92, steps: 17, step: 0.01 });
 

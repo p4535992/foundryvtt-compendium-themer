@@ -119,10 +119,45 @@ function createResetSettingsMenu() {
 }
 
 /**
- * Register the module settings, the reset menu and the issue tracker link.
+ * Build the menu entry that opens the settings window.
+ *
+ * The window lives in its own chunk, so the launcher imports it on demand
+ * instead of pulling the applications into the settings module.
+ * @returns {new () => {render: () => unknown}}
+ */
+function createSettingsWindowMenu() {
+  const { ApplicationV2 } = foundry.applications.api;
+  return class SettingsWindowMenu extends ApplicationV2 {
+    static DEFAULT_OPTIONS = { id: `${MODULE_ID}-settings-launcher` };
+
+    /**
+     * Render the settings window instead of the launcher.
+     * @returns {this}
+     */
+    render() {
+      void import("./applications/module-settings.js").then(({ ModuleSettingsApplication }) => {
+        const application = new ModuleSettingsApplication();
+        return application.render({ force: true });
+      });
+      return this;
+    }
+  };
+}
+
+/**
+ * Register the module settings, the settings window menu, the reset menu and the issue tracker link.
  * @returns {void}
  */
 export function registerSettings() {
+  game.settings.registerMenu(MODULE_ID, "settingsWindow", {
+    name: translationKey("Menus.Settings.Name"),
+    label: translationKey("Menus.Settings.Label"),
+    hint: translationKey("Menus.Settings.Hint"),
+    icon: "fa-solid fa-palette",
+    type: createSettingsWindowMenu(),
+    restricted: true,
+  });
+
   game.settings.registerMenu(MODULE_ID, "resetAllSettings", {
     name: translationKey("Menus.Reset.Name"),
     label: translationKey("Menus.Reset.Label"),
@@ -148,7 +183,7 @@ export function registerSettings() {
     scope: "world",
     config: true,
     type: Boolean,
-    default: false,
+    default: true,
     restricted: true,
     onChange: scheduleRefresh,
   });
@@ -271,6 +306,24 @@ export function initializeSettings() {
  */
 export function getDebugEnabled() {
   return game.settings.get(MODULE_ID, SETTING_KEYS.debug);
+}
+
+/**
+ * Read whether the world hides the compendium backgrounds by default.
+ * @returns {boolean}
+ */
+export function getBannersHidden() {
+  return game.settings.get(MODULE_ID, SETTING_KEYS.removeBanners);
+}
+
+/**
+ * Hide or restore the compendium backgrounds of the whole world.
+ * @param {boolean} hidden
+ * @returns {Promise<boolean>}
+ */
+export async function setBannersHidden(hidden) {
+  if (typeof hidden !== "boolean") throw new TypeError("The banner setting must be a boolean.");
+  return game.settings.set(MODULE_ID, SETTING_KEYS.removeBanners, hidden);
 }
 
 /**

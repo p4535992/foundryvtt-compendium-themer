@@ -32,24 +32,45 @@ The screenshots below come from a Foundry VTT 14.371 session with the **dnd5e** 
 |        **Opened pack window**         |         **Settings window**          |
 |    ![](./wiki/v14-pack-window.png)    | ![](./wiki/v14-settings-window.png)  |
 
-The automatic theme is enabled by default: it derives a label color from the pack id and an icon from the pack name. The first three screenshots disable it to show the core directory, three themes registered through the public API and the `applyMinimalCss` layout. The automatic screenshot keeps the world as it is: the packs inside the colored compendium folders of the dnd5e system inherit the folder hue, while the two packs outside a folder keep the hue of the package. The last two show the themed header of an opened pack and the settings window.
+The automatic theme is enabled by default: it derives a label color from the pack id and an icon from the pack name. The first three screenshots disable it to show the core directory, three themes registered through the public API and the `applyMinimalCss` layout. The automatic screenshot keeps the world as it is: the packs inside the colored compendium folders of the dnd5e system inherit the folder hue, while the two packs outside a folder keep the hue of the package, and the compendium backgrounds are hidden because that is the module default. The last two show the themed header of an opened pack and the settings window.
+
+### Compendium backgrounds
+
+![Compendium backgrounds setting](./wiki/v14-banners-setting.png)
+
+`Hide Compendium Backgrounds` is a world setting, enabled by default, that hides the banner image of every compendium pack: the directory keeps the label, the icon and the source footer, so a large library reads as a list instead of a wall of images. The same switch is available in the module settings window, which shows the action it will perform (`Show backgrounds` or `Hide backgrounds`).
+
+|   **Backgrounds hidden (default)**    |        **Backgrounds restored**        |
+| :-----------------------------------: | :------------------------------------: |
+|  ![](./wiki/v14-directory-auto.png)   |     ![](./wiki/v14-banners-on.png)     |
+|       **Per-folder overrides**        |  **Automatic theme + compact layout**  |
+| ![](./wiki/v14-banners-overrides.png) | ![](./wiki/v14-combo-auto-compact.png) |
+
+A compendium folder theme overrides the world setting for its packs, so the overrides screenshot mixes the three states: `D&D Legacy Content` uses `No banner`, `Character Features` and `D&D Modern Content` keep `Default` and follow the world setting, `Items & Spells` shows the `parchment.png` banner and `Monsters` uses `Core banner` to bring the original images back.
+
+|     **Compact layout with hidden source**     |
+| :-------------------------------------------: |
+| ![](./wiki/v14-combo-auto-compact-source.png) |
+
+The compact layout replaces the banner with a one-line row, so it hides the backgrounds whatever the setting says; `Hide Compendium Source` can then drop the package name on the right.
 
 ### Compendium folder themes
 
 ![Compendium folder themes window](./wiki/v14-folder-themes.png)
 
-The window registers an icon, a color, a banner, a label background and a font family on a compendium folder. The screenshot shows the `Monsters` folder of the dnd5e world with a dragon icon, a teal palette and a dark label background: the two packs stored in that folder use them, while the packs of the other folders keep their own color. A field left empty keeps the folder color or the automatic palette, and the banner list reads both the images shipped with the module and the ones uploaded in `worlds/<world>/compendium-themer/folders`. The module ships three neutral banners, `slate.png`, `parchment.png` and `ink.png`, so the list is never empty.
+The window registers an icon, a color, a banner, a label background and a font family on a compendium folder. The screenshot shows the `Monsters` folder of the dnd5e world with a dragon icon, a teal palette, a dark label background and the `Core banner` option, while `Items & Spells` shows the `parchment.png` banner: the packs stored in those folders use them, while the packs of the other folders keep their own color. A field left empty keeps the folder color or the automatic palette, and the banner list reads both the images shipped with the module and the ones uploaded in `worlds/<world>/compendium-themer/folders`. The module ships three neutral banners, `slate.png`, `parchment.png` and `ink.png`, so the list is never empty, and the first three entries are not files: `Default (world setting)` follows `Hide Compendium Backgrounds`, `No banner` removes the image and `Core banner` restores the one shipped with the pack.
 
 ## Features
 
 - Per-pack banner images, label colors, Font Awesome icons, label backgrounds and font families, applied to the directory entry and to the opened pack window.
 - Per-folder themes: an icon, a color, a banner, a label background and a font family registered on a compendium folder, applied to every pack inside it, subfolders included. The theme is stored on the folder itself, so it travels with the world; a field left empty keeps the folder color or the automatic palette, and a theme registered for one exact pack still wins.
+- A folder theme overrides the world background setting: its banner field offers `Default (world setting)`, `No banner` and `Core banner` besides the image list, so one folder can hide the background, bring the original image back or show its own banner while the rest of the directory follows the world setting.
 - A folder theme window that lists the compendium folders and the banner images available to them: the images shipped with the module and the ones uploaded in `worlds/<world>/compendium-themer/folders`, which the window creates on demand.
-- World settings for banner height, label alignment, source visibility, banner removal and a compact one-line layout.
+- World settings for banner height, label alignment, source visibility, compendium backgrounds (hidden by default), a compact one-line layout and the automatic palette.
 - An automatic theme, enabled by default, that derives the label color from the pack id: every pack of a package shares one hue and each pack keeps its own slightly different shade, while the icon comes from the pack id segment, the pack name or the document type. Nothing is hardcoded per game system: the installed packages are spread over the color wheel, a colored compendium folder drives the hue of the packs it contains, and the `autoThemeHue` and `autoThemeSaturation` world settings tune or force the palette. A registered theme always wins, and disabling it restores the core directory.
 - Built-in themes for the supported modules listed below.
 - A public API that registers, replaces or removes the themes of another module and repaints the directory without re-rendering it, plus `getTheme(packId)` and a `themesChanged` hook.
-- A settings window that lists the registered themes and the client debug setting.
+- A settings window that lists the registered themes and the client debug setting, opened from **Configure Settings** → **Compendium Themer settings** or with `openSettings()`.
 - Optional libWrapper integration with no registered wrappers in a fresh install.
 
 ## Installation
