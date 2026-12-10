@@ -62,6 +62,28 @@
       "ThemesEmpty": "No module theme is registered for this world.",
       "ThemesCount": "{count} compendium packs themed."
     },
+    "FolderThemes": {
+      "Title": "Compendium folder themes",
+      "Open": "Compendium folder themes",
+      "Hint": "Register an icon, a color and a banner on a compendium folder: every pack inside it, subfolders included, uses them unless a module registered a theme for that pack. Leave a field empty to keep the folder color or the automatic palette.",
+      "Empty": "No compendium folder exists in this world.",
+      "Icon": "Icon",
+      "Color": "Color",
+      "OverrideColor": "Use this color instead of the folder color",
+      "Banner": "Banner",
+      "Background": "Label background",
+      "Font": "Font family",
+      "Save": "Save",
+      "Clear": "Clear",
+      "Rescan": "Rescan images",
+      "OpenFolder": "Upload images",
+      "OpenFolderFailed": "The image folder could not be opened. Check the browser console for details.",
+      "Assets": "Images in the module and in the world folder",
+      "Packs": "Packs stored directly in this folder",
+      "Saved": "The folder theme was saved.",
+      "Cleared": "The folder theme was removed.",
+      "NoBanner": "No banner"
+    },
     "Warnings": {
       "LibWrapperFallback": "This module is using its basic libWrapper fallback. Enable the libWrapper module to improve compatibility with other modules."
     },

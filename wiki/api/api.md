@@ -122,6 +122,65 @@ Hooks.on("compendium-themer.themesChanged", (themes) => {
 
 Both methods repaint instead of re-rendering: the module records every value it writes and restores it before applying a new theme, so the scroll position, the focused element and the expanded folders survive a theme change.
 
+## Compendium folder themes
+
+A folder theme styles every pack stored inside a compendium folder, subfolders included, and is stored on the `Folder` document itself. A theme registered for one exact pack still wins over the theme of its folder.
+
+### `getFolderThemes()`
+
+Returns the compendium folders of this world with the theme they carry.
+
+```js
+const folders = game.modules.get("compendium-themer").api.getFolderThemes();
+console.log(folders.map((folder) => [folder.name, folder.packs, folder.theme]));
+```
+
+Each entry exposes `id`, `name`, `depth`, the native `color` as `#rrggbb`, the stored `theme` and the number of `packs` stored directly in the folder.
+
+### `getFolderTheme(folderId)`
+
+Returns the theme stored on one folder, or `null` when the folder carries none.
+
+### `setFolderTheme(folderId, theme)`
+
+Stores the theme of one folder and repaints the directory and the opened pack windows. A blank field is removed, so the folder keeps the folder color or the automatic palette for that field.
+
+| Field                 | Type     | Description                                                    |
+| --------------------- | -------- | -------------------------------------------------------------- |
+| `colorText`           | `string` | Color used as the palette base of the packs inside the folder. |
+| `iconText`            | `string` | Font Awesome classes applied to the packs inside the folder.   |
+| `bannerImage`         | `string` | Image path used as the banner of the packs inside the folder.  |
+| `backgroundColorText` | `string` | CSS background applied behind the labels inside the folder.    |
+| `fontFamilyText`      | `string` | CSS font family applied to the labels inside the folder.       |
+
+```js
+const api = game.modules.get("compendium-themer").api;
+const [monsters] = api.getFolderThemes().filter((folder) => folder.name === "Monsters");
+await api.setFolderTheme(monsters.id, {
+    iconText: "fa-solid fa-dragon",
+    colorText: "#0f766e",
+    backgroundColorText: "#0b2b2a",
+});
+```
+
+### `removeFolderTheme(folderId)`
+
+Removes the theme of one folder and repaints. The packs fall back to the folder color and to the automatic palette.
+
+### `openFolderThemes()`
+
+Renders the window that edits the folder themes and lists the banner images available to them. The window reads the three neutral banners shipped in `assets/folders` and the ones uploaded in `worlds/<world>/compendium-themer/folders`, and creates that world folder on demand.
+
+### Folder theme change hook
+
+`compendium-themer.folderThemesChanged` receives the stored theme, or `null` after a removal.
+
+```js
+Hooks.on("compendium-themer.folderThemesChanged", (theme) => {
+    console.log(theme);
+});
+```
+
 ## Remote calls
 
 The module needs no remote call: a theme change is a world setting, so Foundry delivers it to every client and each client repaints its own directory. The module opens no socket channel and registers no action.

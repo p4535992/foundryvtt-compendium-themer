@@ -9,6 +9,7 @@ import { getModuleVersion, MODULE_ID, MODULE_PATH, MODULE_TITLE, translationKey 
 import { countThemedPacks, summarizeThemes } from "../features/compendium-theming/theme-store.js";
 import { reportError } from "../logger.js";
 import { getDebugEnabled, getIssueTrackerUrl, setDebugEnabled } from "../settings.js";
+import { openFolderThemes as openFolderThemesWindow } from "./folder-themes.js";
 
 /** @type {{ApplicationV2: SettingsApplicationConstructor, HandlebarsApplicationMixin: (base: SettingsApplicationConstructor) => SettingsApplicationConstructor}} */
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -26,6 +27,8 @@ export class ModuleSettingsApplication extends HandlebarsApplicationMixin(Applic
     actions: {
       /** Handle the debug toggle button in the rendered form. */
       toggleDebug: ModuleSettingsApplication.toggleDebug,
+      /** Open the window that registers a theme on the compendium folders. */
+      openFolderThemes: ModuleSettingsApplication.openFolderThemes,
     },
   };
 
@@ -61,6 +64,7 @@ export class ModuleSettingsApplication extends HandlebarsApplicationMixin(Applic
         themes: translationKey("Application.ThemesLabel"),
         themesEmpty: translationKey("Application.ThemesEmpty"),
         themesCount: translationKey("Application.ThemesCount"),
+        folders: translationKey("FolderThemes.Open"),
       },
     };
   }
@@ -81,6 +85,20 @@ export class ModuleSettingsApplication extends HandlebarsApplicationMixin(Applic
       reportError("Updating debug logging", error);
     } finally {
       target.disabled = false;
+    }
+  }
+
+  /**
+   * Open the window that registers a theme on the compendium folders.
+   * @param {Event} event
+   * @returns {Promise<void>}
+   */
+  static async openFolderThemes(event) {
+    event.preventDefault();
+    try {
+      await openFolderThemesWindow();
+    } catch (error) {
+      reportError("Opening the folder theme window", error);
     }
   }
 }

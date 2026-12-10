@@ -66,6 +66,109 @@
             padding-left: 1.2rem;
         }
     }
+
+    // Window that registers an icon, a color and a banner on the compendium
+    // folders. The application element carries both classes, so the scope is
+    // the element itself instead of a descendant.
+    &.folder-themes {
+        .folder-themes__body {
+            display: grid;
+            gap: 0.9rem;
+            padding: 1rem;
+        }
+
+        .folder-themes__hint {
+            margin: 0;
+            line-height: 1.5;
+            opacity: 0.85;
+        }
+
+        .folder-themes__assets {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+
+            span {
+                margin-right: auto;
+            }
+        }
+
+        .folder-themes__list {
+            display: grid;
+            gap: 0.75rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .folder-themes__row {
+            display: grid;
+            gap: 0.6rem;
+            border: 1px solid var(--color-border-light-primary, #8a789b);
+            border-radius: 0.4rem;
+            padding: 0.7rem;
+        }
+
+        .folder-themes__header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .folder-themes__name {
+            flex: 1 1 auto;
+        }
+
+        .folder-themes__packs {
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+
+        .folder-themes__fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .folder-themes__field {
+            display: grid;
+            gap: 0.2rem;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+
+            input[type="text"],
+            select {
+                width: 100%;
+            }
+        }
+
+        .folder-themes__color {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+
+            input[type="color"] {
+                flex: 0 0 auto;
+                width: 2.4rem;
+                height: 1.7rem;
+                padding: 0;
+            }
+        }
+
+        .folder-themes__actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+
+        .folder-themes__empty {
+            margin: 0;
+            opacity: 0.8;
+        }
+    }
 }
 
 // Compendium directory theming. The marker classes are added at runtime to the

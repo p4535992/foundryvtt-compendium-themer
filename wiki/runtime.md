@@ -17,10 +17,12 @@ The runtime is JavaScript ES modules targeting Foundry VTT 14. Foundry loads the
 | `src/scripts/handlebars-helpers.js`           | Module-scoped template helper registration during init                                        |
 | `src/scripts/logger.js`                       | Module diagnostics and user-facing error reporting                                            |
 | `src/scripts/applications/module-settings.js` | `ModuleSettingsApplication`                                                                   |
+| `src/scripts/applications/folder-themes.js`   | `FolderThemesApplication` and its `openFolderThemes()` launcher                               |
 | `src/scripts/wrappers.js`                     | Optional libWrapper registrations; empty by default                                           |
 | `src/scripts/lib/libwrapper-shim.js`          | Attributed, limited libWrapper fallback                                                       |
 | `src/lang/`                                   | Translation JSON authored under the `__MODULE_ID__` root                                      |
 | `src/templates/module-settings.hbs`           | Settings application template                                                                 |
+| `src/templates/folder-themes.hbs`             | Folder theme application template                                                             |
 | `src/styles/module.scss`                      | Styles scoped using injected `$module-id`                                                     |
 | `src/assets/`                                 | Static assets, including the reusable module icon                                             |
 
@@ -70,6 +72,11 @@ Import `MODULE_ID` from the constants module when writing module source. In a br
 | `getThemes()`           | Themes registered for this world                                          |
 | `addModule(id, themes)` | Store the themes owned by another module and repaint                      |
 | `removeModule(id)`      | Remove the themes owned by another module and repaint                     |
+| `openFolderThemes()`    | Render the window that registers a theme on the compendium folders        |
+| `getFolderThemes()`     | Compendium folders of this world with the theme they carry                |
+| `getFolderTheme(id)`    | Theme registered on one folder, or `null`                                 |
+| `setFolderTheme(id, t)` | Store the theme on one folder and repaint                                 |
+| `removeFolderTheme(id)` | Remove the theme of one folder and repaint                                |
 | `refresh()`             | Re-apply the stored themes to the rendered interface                      |
 
 `getStatus()` returns `{ id, title, version, ready, status }`.
@@ -82,11 +89,23 @@ The theming lives in `src/scripts/features/compendium-theming/`: `hooks.js` regi
 
 `auto-theme.js` derives the theme of the packs that no module registered. The color follows this order:
 
-1. the color of the compendium folder that contains the pack, walking up to the nearest colored ancestor when the GM set one (`CompendiumCollection#folder`, `Folder#color`);
+1. the `colorText` of the nearest compendium folder that carries a folder theme, otherwise the color of that folder, walking up the ancestors when the GM set one (`CompendiumCollection#folder`, `Folder#color`);
 2. the hue forced by the `autoThemeHue` world setting, when it is not `-1`;
 3. the hue assigned to the package of the pack.
 
 The package hues are spread over 24 buckets of fifteen degrees by `assignPackageHues`, which probes the next free bucket when two packages collide, so two systems never share a hue and every client derives the same assignment from the same set of packages. The pack id then shifts the hue by a few degrees and picks one of the lightness steps, while the luminance floor keeps every label at or above 0.40. The saturation comes from the folder color when it is used and from the `autoThemeSaturation` world setting otherwise. The icon comes from the pack id segment, then from the name rules, then from the document type.
+
+### Compendium folder themes
+
+`folder-theme.js` stores an icon, a color, a banner, a label background and a font family on the `Folder` document itself, under the `compendium-themer.theme` flag. The theme travels with the folder and needs no extra world setting. A folder theme fills only the fields it defines: a folder that sets the icon keeps the color of its own `color` and the derived shades of its packs.
+
+The resolution order of one pack is therefore:
+
+1. the theme registered by a module for that exact pack, which always wins;
+2. the theme of the nearest ancestor folder that defines the field;
+3. the derived automatic theme, which already follows the folder color.
+
+`asset-library.js` lists the banners available to the window. It reads the three neutral banners shipped in `assets/folders` and the images uploaded in the world folder `worlds/<world>/compendium-themer/folders`, browsing them with `foundry.applications.apps.FilePicker.implementation` and caching the result until the GM asks for a new scan. The window creates the world folder on demand, so the GM can upload a banner without leaving Foundry.
 
 ## Settings application, localization, and styles
 

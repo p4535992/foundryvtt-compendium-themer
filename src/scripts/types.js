@@ -54,6 +54,37 @@
  */
 
 /**
+ * Theme registered on a compendium folder.
+ *
+ * Every field is optional: a folder may set only the icon and keep the color of
+ * the folder or of the package for the other fields.
+ * @typedef {object} FolderTheme
+ * @property {string} [colorText] - CSS color used as the palette base of the packs inside the folder.
+ * @property {string} [iconText] - Font Awesome classes applied to the packs inside the folder.
+ * @property {string} [bannerImage] - Image path used as the banner of the packs inside the folder.
+ * @property {string} [backgroundColorText] - CSS background applied behind the labels inside the folder.
+ * @property {string} [fontFamilyText] - CSS font family applied to the labels inside the folder.
+ */
+
+/**
+ * One compendium folder rendered by the folder theme window.
+ * @typedef {object} FolderThemeEntry
+ * @property {string} id - Folder id.
+ * @property {string} name - Folder name.
+ * @property {number} depth - Nesting depth, starting at 1.
+ * @property {string} color - Native folder color as `#rrggbb`, or an empty string.
+ * @property {FolderTheme} theme - Theme registered on the folder.
+ * @property {number} packs - Number of packs stored directly in the folder.
+ */
+
+/**
+ * Banner images available to the folder themes.
+ * @typedef {object} FolderAssetIndex
+ * @property {string[]} bundled - Images shipped with the module.
+ * @property {string[]} user - Images uploaded in the world folder.
+ */
+
+/**
  * Client preferences that control how the directory is themed.
  * @typedef {object} ThemeOptions
  * @property {number} bannerHeight - Rendered height of each directory entry in pixels.

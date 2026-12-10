@@ -16,6 +16,9 @@ All notable changes to this module are documented in this file. Group entries un
 - The manifest declares `flags.hotReload` for `styles`, `templates` and `lang`, so a Foundry development server reloads those assets.
 - An `autoTheme` world setting, enabled by default, that derives the label color from the pack id: every pack of a package shares one hue and each pack keeps its own slightly different shade, while the icon comes from the pack id segment, the pack name or the document type. A registered theme always wins, and disabling it restores the core directory on every client.
 - An `autoThemeHue` world setting (`-1` by default) and an `autoThemeSaturation` world setting (`60` by default) that tune the derived palette: `-1` spreads the installed packages over the color wheel, any other value forces that hue on every pack.
+- Per-folder themes: an icon, a color, a banner, a label background and a font family registered on a compendium folder and applied to every pack inside it, subfolders included. The theme is stored on the `Folder` document under the `compendium-themer.theme` flag, so it travels with the world; a blank field keeps the folder color or the automatic palette, and a theme registered for one exact pack still wins.
+- A folder theme window, opened from the settings window or with `openFolderThemes()`, that lists the compendium folders and the banner images available to them: the three neutral banners shipped in `assets/folders` and the ones uploaded in `worlds/<world>/compendium-themer/folders`, which the window creates on demand and rescans on request.
+- The public `getFolderThemes()`, `getFolderTheme(folderId)`, `setFolderTheme(folderId, theme)` and `removeFolderTheme(folderId)` methods, plus a `compendium-themer.folderThemesChanged` hook.
 - An Italian translation of the settings, the settings window and the reset dialog.
 
 ### Changed

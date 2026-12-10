@@ -62,6 +62,28 @@
       "ThemesEmpty": "Nessun tema di modulo è registrato per questo mondo.",
       "ThemesCount": "{count} compendi con un tema."
     },
+    "FolderThemes": {
+      "Title": "Temi delle cartelle di compendio",
+      "Open": "Temi delle cartelle di compendio",
+      "Hint": "Registra icona, colore e banner su una cartella di compendio: ogni pack contenuto, sottocartelle comprese, li usa a meno che un modulo non abbia registrato un tema per quel pack. Lascia vuoto un campo per mantenere il colore della cartella o la palette automatica.",
+      "Empty": "In questo mondo non esiste alcuna cartella di compendio.",
+      "Icon": "Icona",
+      "Color": "Colore",
+      "OverrideColor": "Usa questo colore al posto di quello della cartella",
+      "Banner": "Banner",
+      "Background": "Sfondo dell'etichetta",
+      "Font": "Famiglia di caratteri",
+      "Save": "Salva",
+      "Clear": "Rimuovi",
+      "Rescan": "Riscansiona le immagini",
+      "OpenFolder": "Carica immagini",
+      "OpenFolderFailed": "Impossibile aprire la cartella delle immagini. Controlla la console del browser.",
+      "Assets": "Immagini nel modulo e nella cartella del mondo",
+      "Packs": "Pack contenuti direttamente in questa cartella",
+      "Saved": "Il tema della cartella è stato salvato.",
+      "Cleared": "Il tema della cartella è stato rimosso.",
+      "NoBanner": "Nessun banner"
+    },
     "Warnings": {
       "LibWrapperFallback": "Questo modulo sta usando il proprio fallback di base per libWrapper. Attiva il modulo libWrapper per migliorare la compatibilità con gli altri moduli."
     },

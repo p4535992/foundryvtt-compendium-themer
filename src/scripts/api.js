@@ -6,6 +6,12 @@
 /** @import { LifecycleStatus, ModuleStatus, SettingsView, Theme, ThemeMap } from "./types.js" */
 
 import { getModuleVersion, MODULE_ID, MODULE_TITLE } from "./constants.js";
+import {
+  getFolderTheme as readFolderTheme,
+  listFolderThemes as readFolderThemes,
+  removeFolderTheme as deleteFolderTheme,
+  setFolderTheme as storeFolderTheme,
+} from "./features/compendium-theming/folder-theme.js";
 import { refreshOpenPackWindows, refreshTheming, resolveTheme } from "./features/compendium-theming/hooks.js";
 import {
   addModuleTheme,
@@ -133,6 +139,16 @@ export class ModuleApi {
   }
 
   /**
+   * Render the window that registers a theme on the compendium folders.
+   * @returns {Promise<import("./types.js").SettingsView>}
+   */
+  async openFolderThemes() {
+    await this.#whenReady;
+    const { openFolderThemes: open } = await import("./applications/folder-themes.js");
+    return open();
+  }
+
+  /**
    * Read the compendium themes registered for this world.
    * @returns {ThemeMap}
    */
@@ -177,12 +193,66 @@ export class ModuleApi {
   }
 
   /**
+   * List the compendium folders of this world with the theme they carry.
+   * @returns {import("./types.js").FolderThemeEntry[]}
+   */
+  getFolderThemes() {
+    return readFolderThemes();
+  }
+
+  /**
+   * Read the theme registered on one compendium folder.
+   * @param {string} folderId - Folder id.
+   * @returns {import("./types.js").FolderTheme | null}
+   */
+  getFolderTheme(folderId) {
+    return readFolderTheme(folderId);
+  }
+
+  /**
+   * Register the theme of one compendium folder.
+   *
+   * The theme is stored on the folder document, so it is visible to every
+   * client and survives a world export. A blank field is removed, letting the
+   * folder fall back to its color or to the package palette.
+   * @param {string} folderId - Folder id.
+   * @param {import("./types.js").FolderTheme} theme - Fields to store.
+   * @returns {Promise<import("./types.js").FolderTheme | null>}
+   */
+  async setFolderTheme(folderId, theme) {
+    const stored = await storeFolderTheme(folderId, theme);
+    this.#applyFolderThemes(stored);
+    return stored;
+  }
+
+  /**
+   * Remove the theme registered on one compendium folder.
+   * @param {string} folderId - Folder id.
+   * @returns {Promise<void>}
+   */
+  async removeFolderTheme(folderId) {
+    await deleteFolderTheme(folderId);
+    this.#applyFolderThemes(null);
+  }
+
+  /**
    * Re-apply the stored themes to the rendered interface.
    * @returns {void}
    */
   refresh() {
     refreshTheming();
     refreshOpenPackWindows();
+  }
+
+  /**
+   * Repaint the interface and announce the new folder theme.
+   * @internal
+   * @param {import("./types.js").FolderTheme | null} theme
+   * @returns {void}
+   */
+  #applyFolderThemes(theme) {
+    this.refresh();
+    globalThis.Hooks?.callAll?.(`${MODULE_ID}.folderThemesChanged`, theme);
   }
 
   /**

@@ -39,7 +39,7 @@ Repeat the [runtime smoke tests](runtime.md) after changing the template in a de
 
 ## Compendium theming on Foundry 14.371
 
-On 2026-12-10, the production build was validated in the licensed Foundry 14.371 laboratory world running D&D5e 6.1.2, with separate Gamemaster and PLAYER browser sessions. `npm run check` passed first: 107 behavioral tests, the TypeScript declaration consumer, TypeDoc, and 30 verified distribution files.
+On 2026-12-10, the production build was validated in the licensed Foundry 14.371 laboratory world running D&D5e 6.1.2, with separate Gamemaster and PLAYER browser sessions. `npm run check` passed first: 113 behavioral tests, the TypeScript declaration consumer, TypeDoc, and 37 verified distribution files.
 
 The eight laboratory scenarios then passed in one run, in about 115 seconds, with `status: passed` and no page errors:
 
@@ -51,7 +51,9 @@ The eight laboratory scenarios then passed in one run, in about 115 seconds, wit
 - `getTheme` resolves the registered theme, returns `null` for an unknown pack and for an invalid reference, and stops resolving a removed theme; `compendium-themer.themesChanged` announces both the addition and the removal.
 - The layout settings, the settings window and the reset menu behave as documented, and a PLAYER client follows a world theme change without a manual re-render.
 
-These results cover the named scenarios on that build. The palette scenario also ran on the ten laboratory worlds listed above; the other scenarios and the optional modules named by the built-in themes are not certified on those systems, and no other Foundry build is covered.
+The compendium folder themes were then checked by hand in the same laboratory world, because the scenario suite predates them. The window rendered the five compendium folders of the dnd5e world with their native colors. Saving a theme on the `Monsters` folder (dragon icon, `#0f766e` color, `#0b2b2a` label background, the `slate.png` banner) stored the flag on the folder document, the two packs inside it repainted with the derived teal shades, the registered icon and the banner, and a pack with a similar name outside that folder kept its previous color. The banner list reported the three banners shipped with the module and the world folder, and the selected banner replaced the pack images of the two packs. The theme survived a server restart, and removing it restored the folder color, the automatic icon and the original pack images. No browser errors were observed. This is a manual check, not an automated scenario.
+
+These results cover the named scenarios on that build. The palette scenario also ran on the ten laboratory worlds listed above; the other scenarios, the folder theme check and the optional modules named by the built-in themes are not certified on those systems, and no other Foundry build is covered.
 
 ## Maintaining the verification record
 

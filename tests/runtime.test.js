@@ -25,6 +25,19 @@ import {
   withAutoThemes,
 } from "../src/scripts/features/compendium-theming/auto-theme.js";
 import { indexThemes } from "../src/scripts/features/compendium-theming/dom.js";
+import {
+  isImagePath,
+  normalizeAssetList,
+  userAssetPath,
+} from "../src/scripts/features/compendium-theming/asset-library.js";
+import {
+  folderThemeChain,
+  getFolderTheme,
+  listFolderThemes,
+  normalizeFolderTheme,
+  removeFolderTheme,
+  setFolderTheme,
+} from "../src/scripts/features/compendium-theming/folder-theme.js";
 
 function createApiController(openApplication) {
   const api = new ModuleApi({ openApplication });
@@ -710,4 +723,125 @@ test("the theme index resolves one theme per pack and keeps the last definition"
   assert.equal(index.get("acme.items").colorText, "#222222");
   assert.equal(index.get("not a pack"), undefined);
   assert.equal(indexThemes().size, 0);
+});
+
+test("a folder theme keeps the known fields and drops the blank ones", () => {
+  assert.equal(normalizeFolderTheme(null), null);
+  assert.equal(normalizeFolderTheme({}), null);
+  assert.equal(normalizeFolderTheme({ iconText: "   " }), null);
+  assert.equal(normalizeFolderTheme([{ iconText: "fa-solid fa-book" }]), null);
+  assert.equal(normalizeFolderTheme({ iconText: 42 }), null);
+  assert.deepEqual(normalizeFolderTheme({ iconText: " fa-solid fa-book ", colorText: "", extra: "x" }), {
+    iconText: "fa-solid fa-book",
+  });
+});
+
+test("a folder theme fills the fields it sets and keeps the derived shades", () => {
+  const theme = autoThemeFor({
+    id: "acme.spells",
+    label: "Spells",
+    type: "Item",
+    folderColor: "#1e8449",
+    folderTheme: {
+      iconText: "fa-solid fa-hat-wizard",
+      bannerImage: "modules/compendium-themer/assets/folders/green.webp",
+      backgroundColorText: "#102030",
+      fontFamilyText: "Signika",
+    },
+  });
+  assert.equal(theme.iconText, "fa-solid fa-hat-wizard");
+  assert.equal(theme.bannerImage, "modules/compendium-themer/assets/folders/green.webp");
+  assert.equal(theme.backgroundColorText, "#102030");
+  assert.equal(theme.fontFamilyText, "Signika");
+  assert.ok(hueDistance(hueOf(theme.colorText), parseColor("#1e8449").hue) <= 5, `${theme.colorText}`);
+
+  // A folder theme without an icon keeps the icon derived from the pack name.
+  const derived = autoThemeFor({ id: "acme.spells", label: "Spells", folderTheme: { bannerImage: "a.webp" } });
+  assert.equal(derived.iconText, "fa-solid fa-wand-sparkles");
+  assert.equal(derived.bannerImage, "a.webp");
+  assert.equal(autoThemeFor({ id: "acme.spells" }).bannerImage, undefined);
+});
+
+test("the nearest folder theme and color win over the ancestors", () => {
+  const parent = {
+    id: "root",
+    color: "#1e8449",
+    getFlag: (scope, key) => (scope === MODULE_ID && key === "theme" ? { iconText: "fa-solid fa-tree" } : undefined),
+  };
+  const child = {
+    id: "child",
+    color: null,
+    folder: parent,
+    getFlag: () => ({ colorText: "#c0392b", bannerImage: "b.webp" }),
+  };
+  const chain = folderThemeChain(child);
+  assert.equal(chain.theme.bannerImage, "b.webp");
+  assert.equal(chain.color, "#c0392b", "The color of the nearest theme wins over a native folder color");
+  assert.equal(folderThemeChain(parent).color, "#1e8449");
+  assert.deepEqual(folderThemeChain(null), { theme: null, color: null });
+
+  // A malformed chain stops at the documented depth instead of looping.
+  const loop = { color: "#000000", getFlag: () => null };
+  loop.folder = loop;
+  assert.equal(folderThemeChain(loop).color, "#000000");
+});
+
+test("the automatic themes use the theme of the containing folder", () => {
+  const folder = { color: "#1e8449", getFlag: () => ({ iconText: "fa-solid fa-tree", bannerImage: "c.webp" }) };
+  const packs = new Map([
+    ["acme.spells", { metadata: { id: "acme.spells", label: "Spells", type: "Item" }, folder }],
+    ["acme.monsters", { metadata: { id: "acme.monsters", label: "Monsters", type: "Actor" } }],
+  ]);
+  const [spells, monsters] = collectAutoThemes({}, packs);
+  assert.equal(spells.iconText, "fa-solid fa-tree");
+  assert.equal(spells.bannerImage, "c.webp");
+  assert.equal(monsters.bannerImage, undefined);
+  assert.equal(monsters.iconText, "fa-solid fa-dragon");
+});
+
+test("the asset library lists only the images of the browsed folders", () => {
+  assert.equal(isImagePath("a/b/cover.webp"), true);
+  assert.equal(isImagePath("a/b/cover.PNG"), true);
+  assert.equal(isImagePath("a/b/notes.txt"), false);
+  assert.equal(isImagePath(null), false);
+  assert.deepEqual(normalizeAssetList(["b.png", "a.webp", "c.txt", "a.webp"]), ["a.webp", "b.png"]);
+  assert.deepEqual(normalizeAssetList("nope"), []);
+  assert.equal(userAssetPath("lab"), "worlds/lab/compendium-themer/folders");
+  assert.equal(userAssetPath(""), null);
+});
+
+test("the folder theme API stores and clears the flag of a folder", async (t) => {
+  const previousGame = globalThis.game;
+  const flags = new Map();
+  const folder = {
+    id: "folder1",
+    type: "Compendium",
+    name: "Spells",
+    color: "#1e8449",
+    getFlag: (scope, key) => flags.get(`${scope}.${key}`),
+    setFlag: async (scope, key, value) => {
+      flags.set(`${scope}.${key}`, value);
+    },
+    unsetFlag: async (scope, key) => {
+      flags.delete(`${scope}.${key}`);
+    },
+  };
+  globalThis.game = { folders: new Map([["folder1", folder]]), packs: new Map() };
+  t.after(() => {
+    globalThis.game = previousGame;
+  });
+
+  assert.equal(getFolderTheme("folder1"), null);
+  assert.equal(listFolderThemes().length, 1);
+  assert.equal(listFolderThemes()[0].color, "#1e8449");
+
+  assert.deepEqual(await setFolderTheme("folder1", { iconText: "fa-solid fa-book", colorText: "" }), {
+    iconText: "fa-solid fa-book",
+  });
+  assert.deepEqual(getFolderTheme("folder1"), { iconText: "fa-solid fa-book" });
+  assert.equal(listFolderThemes()[0].theme.iconText, "fa-solid fa-book");
+
+  await removeFolderTheme("folder1");
+  assert.equal(getFolderTheme("folder1"), null);
+  await assert.rejects(() => setFolderTheme("missing", { iconText: "x" }), TypeError);
 });
