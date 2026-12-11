@@ -203,13 +203,17 @@ Any issues, bugs, or feature requests are always welcome to be reported directly
 
 ## License
 
+- **Project license.** [MIT License](LICENSE).
+- **Bundled libWrapper shim.** The compatibility shim in [`src/scripts/lib/libwrapper-shim.js`](src/scripts/lib/libwrapper-shim.js) uses the [MIT License](https://github.com/ruipin/fvtt-lib-wrapper/blob/master/shim/LICENSE). Copyright © 2021 fvtt-lib-wrapper Rui Pinheiro.
+- **Optional libWrapper module.** The separately installed [libWrapper module](https://github.com/ruipin/fvtt-lib-wrapper) uses the [GNU Lesser General Public License, version 3](https://github.com/ruipin/fvtt-lib-wrapper/blob/master/LICENSE).
+- **Foundry Virtual Tabletop.** The platform’s [End User License Agreement](https://foundryvtt.com/article/license/) includes the Limited License for Package Development.
+
+See **[Third-party notices](THIRD_PARTY_NOTICES.md)** for the bundled shim’s copyright and permission notice and the upstream license references.
+
 - Images for the module [mmm](https://github.com/theripper93/Maxwell-s-Manual-of-Malicious-Maladies) with source [Maxwell's Manual of Malicious Maladies - A module for all your lingering injuries needs (dnd5e)](https://drive.google.com/file/d/1z_oTJvusofehZoFKp8iDhRdZlMjWVxa_/view?usp=sharing) in the folder [images](src/assets/mmm/) are free use and retrieved from: [pixabay.com](https://pixabay.com/)
 - Images for the module [compendiums-mythos-workshop-dnd5e]() with source a private compendium module in the folder [Images](src/assets/compendiums-mythos-workshop-dnd5e/) are generated with [bing create](https://www.bing.com/create) under these [term of use](https://www.bing.com/new/termsofuse?FORM=GENTOS)
 - Images for the module [Broderick's Compendium: Plants and Fungi Across the Realm](https://github.com/marcstraube/foundryvtt-brodericks-compendium) with source recovered from the module himself are under these [term of use](https://foundryvtt.com/article/license/)
 - **Project tooling** — the build, test and release scripts derive from the MIT-licensed [Foundry VTT Module Template](https://github.com/p4535992/foundryvtt-module-template). Copyright (c) 2025 Derek Fredrickson.
 - **Font Awesome icon chooser** — the icon picker is inspired by the MIT-licensed [fa-icon-chooser](https://github.com/FortAwesome/fa-icon-chooser) by Fonticons, Inc. The module bundles neither that package nor its stylesheet: the package queries the Font Awesome search index over the network, while this picker reads the icon names from the Font Awesome stylesheets the client already loaded, so it works offline and matches the installed version.
 - **Font Awesome** — Foundry VTT ships Font Awesome **Pro** 7.2.0 under the commercial license held by Foundry Gaming LLC, whose `LICENSE.txt` forbids third-party packages from re-packaging those icons. The module bundles no icon font and no icon index: it lists the class names the client already loaded, and only when no stylesheet is readable it falls back to a short list of Font Awesome Free folder icons.
-- **Bundled libWrapper shim** — MIT License. Copyright © 2021 fvtt-lib-wrapper Rui Pinheiro.
-- **Optional libWrapper module** — the separately installed library uses the GNU Lesser General Public License, version 3.
 
-This package is under an [MIT license](LICENSE) and the [Foundry Virtual Tabletop Limited License Agreement for module development](https://foundryvtt.com/article/license/).
