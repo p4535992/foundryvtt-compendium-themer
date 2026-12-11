@@ -8,7 +8,6 @@
 ![GitHub all releases](https://img.shields.io/github/downloads/p4535992/foundryvtt-compendium-themer/total?style=for-the-badge)
 
 [![JavaScript](https://img.shields.io/badge/source-JavaScript-f7df1e)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![Foundry VTT](https://img.shields.io/badge/Foundry_VTT-v14_target-orange)](https://foundryvtt.com/api/v14/)
 [![Vite](https://img.shields.io/badge/build-Vite-646cff)](https://vite.dev/guide/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -140,7 +139,7 @@ To install this module manually:
 
 - Node.js 24. The build tools require 24.14.1 or later. To launch the Foundry 14 Node distribution, use 24.22.3 or later on the Node 24 line selected by `.nvmrc`.
 - npm and the committed `package-lock.json` for reproducible installs.
-- A separately installed, licensed Foundry VTT v14 for runtime development and smoke testing.
+- A separate, licensed Foundry VTT installation for runtime development and smoke testing.
 
 Foundry runs the generated JavaScript. Node, Vite, Sass, and linting tools are development dependencies.
 
@@ -191,7 +190,7 @@ The remaining commands (`clean`, `link`, `foundry`, `pack`, `unpack`, `rename-mo
 
 ## Verification
 
-Run `npm run check` before a release. Build-time checks do not replace a runtime check: open the directory and a themed pack, toggle every world setting, and confirm the console stays clean, as described in [verification](wiki/verification.md). The manifest declares `verified: 14`; if that check fails, lower the declared compatibility before publishing.
+Run `npm run check` before a release. Build-time checks do not replace a runtime check: open the directory and a themed pack, toggle every world setting, and confirm the console stays clean, as described in [verification](wiki/verification.md). Set `compatibility.verified` in the [module manifest](src/module.json) to a Foundry version that passed the runtime checks before publishing.
 
 ## Changelog
 
