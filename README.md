@@ -18,8 +18,6 @@
 
 Compendium Themer styles the compendium directory so a large library stays readable: every pack can carry a banner image, a label color, a Font Awesome icon, a label background and its own font family.
 
-The module requires **Foundry VTT 14**: the manifest declares `minimum`, `verified` and `maximum` as `"14"`, because the render hooks, the native queries and the socket API are the ones shipped with that generation. The current version is **14.0.0**.
-
 ## Screenshots
 
 The screenshots come from a Foundry VTT 14.371 session with the **dnd5e** system. The directory and pack window sections show the same three phases, left to right:
