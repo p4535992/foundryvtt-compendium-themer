@@ -135,14 +135,6 @@ To install this module manually:
 4. Click 'Install' and wait for installation to complete
 5. Don't forget to enable the module in game using the "Manage Module" button
 
-## Requirements
-
-- Node.js 24. The build tools require 24.14.1 or later. To launch the Foundry 14 Node distribution, use 24.22.3 or later on the Node 24 line selected by `.nvmrc`.
-- npm and the committed `package-lock.json` for reproducible installs.
-- A separate, licensed Foundry VTT installation for runtime development and smoke testing.
-
-Foundry runs the generated JavaScript. Node, Vite, Sass, and linting tools are development dependencies.
-
 ## Table of supported modules
 
 | Module ID                                                                                                                    | NOTES                                                                                                                                                                                 | IMAGE LICENSE DETAIL                                                                                                                                                                               |
@@ -155,46 +147,7 @@ ON DEMAND you can ask me to add other modules by open a issue on the github.
 
 ## Public API
 
-Macros and other modules reach the API at `game.modules.get("compendium-themer").api` after Foundry's `init` hook.
-
-```js
-const api = game.modules.get("compendium-themer").api;
-await api.whenReady;
-console.log(api.getStatus());
-console.log(api.getTheme("dnd5e.spells"));
-await api.openSettings();
-```
-
-The full reference, including `addModule`, `removeModule` and the `themesChanged` hook, is in the [module API guide](wiki/api/api.md).
-
-## Development
-
-Copy `foundryconfig.example.json` to `foundryconfig.json` and set your local paths. Its `dataPath` is Foundry's **Data directory**, containing `modules`, `systems`, and `worlds`.
-
-```sh
-npm ci
-npm run dev
-npm run link
-```
-
-The link command connects `dist/compendium-themer/` to `Data/modules/compendium-themer/`. Enable the module in a test world and reload Foundry.
-
-| Command                                                           | Purpose                                                                   |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `npm run dev` / `npm run watch`                                   | Create one development build, or rebuild while sources change.            |
-| `npm run build` / `npm run stage`                                 | Create the production distribution, or a staging build.                   |
-| `npm run check`                                                   | Run lint, formatting, types, docs, tests, build and package verification. |
-| `npm run release:prepare -- --tag 14.0.0 --repository OWNER/REPO` | Prepare release assets for the given version.                             |
-
-The remaining commands (`clean`, `link`, `foundry`, `pack`, `unpack`, `rename-module`, `lint`, `format`, `test`, `verify:package`, `upstream:check`) are documented in the [development guide](wiki/development.md).
-
-## Verification
-
-Run `npm run check` before a release. Build-time checks do not replace a runtime check: open the directory and a themed pack, toggle every world setting, and confirm the console stays clean, as described in [verification](wiki/verification.md). Set `compatibility.verified` in the [module manifest](src/module.json) to a Foundry version that passed the runtime checks before publishing.
-
-## Changelog
-
-See [CHANGELOG.md](CHANGELOG.md).
+Macros can look up a pack’s theme or open settings. See the [module API guide](wiki/api/api.md) for examples and integration options.
 
 ## Issues
 
@@ -215,4 +168,3 @@ See **[Third-party notices](THIRD_PARTY_NOTICES.md)** for the bundled shim’s c
 - **Project tooling** — the build, test and release scripts derive from the MIT-licensed [Foundry VTT Module Template](https://github.com/p4535992/foundryvtt-module-template). Copyright (c) 2025 Derek Fredrickson.
 - **Font Awesome icon chooser** — the icon picker is inspired by the MIT-licensed [fa-icon-chooser](https://github.com/FortAwesome/fa-icon-chooser) by Fonticons, Inc. The module bundles neither that package nor its stylesheet: the package queries the Font Awesome search index over the network, while this picker reads the icon names from the Font Awesome stylesheets the client already loaded, so it works offline and matches the installed version.
 - **Font Awesome** — Foundry VTT ships Font Awesome **Pro** 7.2.0 under the commercial license held by Foundry Gaming LLC, whose `LICENSE.txt` forbids third-party packages from re-packaging those icons. The module bundles no icon font and no icon index: it lists the class names the client already loaded, and only when no stylesheet is readable it falls back to a short list of Font Awesome Free folder icons.
-

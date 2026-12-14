@@ -25,7 +25,13 @@ Keep runtime imports relative and use the `.js` extension. Read runtime identity
 
 ## Local setup
 
-Use Node 24 matching `.nvmrc`. Install the development dependencies using the package manager instructions in the README, then copy `foundryconfig.example.json` to `foundryconfig.json`.
+- Node.js 24. The build tools require 24.14.1 or later. To launch the Foundry 14 Node distribution, use 24.22.3 or later on the Node 24 line selected by `.nvmrc`.
+- npm and the committed `package-lock.json` for reproducible installs.
+- A separate, licensed Foundry VTT installation for runtime development and smoke testing.
+
+Foundry runs the generated JavaScript. Node, Vite, Sass, and linting tools are development dependencies.
+
+Run `npm ci` in the repository root. Copy `foundryconfig.example.json` to `foundryconfig.json` and set your local paths.
 
 Set `dataPath` to the **Data directory**, such as `/home/example/FoundryVTT/Data`, rather than the parent directory. The link command uses `Data/modules`; the launcher passes the parent to Foundry's `--dataPath` argument.
 
@@ -78,6 +84,19 @@ Repository metadata changes only when `--repository` is supplied. The command pr
 The example module targets Foundry generation 14. `minimum`, `verified` and `maximum` are all `"14"`. The maximum prevents installation or activation on a later generation. When deriving a module, set verified compatibility according to your own runtime tests and review the upper limit on each Foundry upgrade.
 
 Keep `esmodules` pointed at the bundled entry point. Empty `scripts`, `packs`, `packFolders` and `media` arrays provide places to add resources. `persistentStorage` is false until a module needs a persistent package storage directory. The manifest includes repository, README, license, bug tracker and changelog URLs.
+
+## Development commands
+
+Use `npm run link` to connect `dist/compendium-themer/` to `Data/modules/compendium-themer/`. Enable the module in a test world and reload Foundry.
+
+| Command                                                           | Purpose                                                                   |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `npm run dev` / `npm run watch`                                   | Create one development build, or rebuild while sources change.            |
+| `npm run build` / `npm run stage`                                 | Create the production distribution, or a staging build.                   |
+| `npm run check`                                                   | Run lint, formatting, types, docs, tests, build and package verification. |
+| `npm run release:prepare -- --tag 14.0.0 --repository OWNER/REPO` | Prepare release assets for the given version.                             |
+
+See the [build command reference](../build/README.md) for the remaining commands.
 
 ## Build modes
 
@@ -168,4 +187,26 @@ Install the locked dependencies with `npm ci` before running the checks. When pa
 
 After dependencies are installed, verify that both development and production builds contain every manifest resource. In Foundry 14, open the settings application, change the client debug setting, reload, and repeat as a player. Verify the API and socket paths, caller policies, per-user results, and runtime manifest serialization described in the runtime guide. Check that repeated open/close cycles do not add duplicate listeners. For hot mode, test a CSS change and a JavaScript change separately. If adding packs, perform a real CLI pack/unpack round trip with stable document ids before releasing content.
 
-Run `npm run release:prepare -- --tag 14.1.1 --repository your-account/example-module` for isolated preparation using an explicitly chosen version. The Create Release workflow requires that version as a manual input and validates the matching dated changelog entry; the three source identity versions must still agree with one another for development builds. See [releasing](releasing.md) for publication instructions. Preparing files locally does not publish a release or notify an external service.
+For an isolated build, replace the example version and repository in the `release:prepare` command in the [command table](#development-commands). The Create Release workflow requires that version as a manual input and validates the matching dated changelog entry; the three source identity versions must still agree with one another for development builds. See [releasing](releasing.md) for publication instructions. Preparing files locally does not publish a release or notify an external service.
+
+## Public API
+
+Macros and other modules reach the API at `game.modules.get("compendium-themer").api` after Foundry's `init` hook.
+
+```js
+const api = game.modules.get("compendium-themer").api;
+await api.whenReady;
+console.log(api.getStatus());
+console.log(api.getTheme("dnd5e.spells"));
+await api.openSettings();
+```
+
+The full reference, including `addModule`, `removeModule` and the `themesChanged` hook, is in the [module API guide](api/api.md).
+
+## Check the compendium directory
+
+Before publishing, open the compendium directory and a themed pack in Foundry. Toggle each world setting and check the browser console for errors. Record the tested Foundry version in `compatibility.verified` in the [module manifest](../src/module.json). See the [verification guide](verification.md) for the full procedure.
+
+## README guidelines
+
+Write the [README](../README.md) for GMs and players. Keep installation, configuration, examples, compatibility, support and credits there. When updating the project or importing template changes, keep the source layout, internal implementation, build commands, checks and release instructions in this guide. Record release history in [CHANGELOG.md](../CHANGELOG.md).
