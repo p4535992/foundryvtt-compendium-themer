@@ -31,7 +31,7 @@ All notable changes to this module are documented in this file. Group entries un
 - The manifest now requires Foundry 14 (`minimum`, `verified` and `maximum` are `"14"`), so the module no longer loads on Foundry 13.
 - The project now uses the [Foundry VTT Module Template](https://github.com/p4535992/foundryvtt-module-template) toolchain: Vite 8, ESLint flat config, Prettier, TypeScript declaration checks, TypeDoc, Node's test runner and the template release workflows.
 - The module id, title and version are authored only in `src/module.json`, `package.json` and `src/scripts/constants.js`; paths, translation keys and style scoping derive from them.
-- Translations moved from `src/languages/*.json` to `src/lang/*.json` and now use the `__MODULE_ID__` root, which the build replaces with the module id.
+- Translations moved from `src/languages/*.json` to `src/lang/*.json` with a shared translation root.
 - Styles moved from `src/styles/compendium-themer.css` to `src/styles/module.scss`, built into `styles/module.css`.
 - The banner height, label alignment, source visibility, background visibility and compact layout settings are restricted to the GM, like the other world settings.
 - The compendium backgrounds are hidden by default: the `removeBanners` setting now starts enabled, so a fresh world reads as a list and each compendium folder can bring the original banner back with `Core banner` or show its own image.

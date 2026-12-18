@@ -6,7 +6,7 @@ Version 14.0.0 adds the ModuleApi readiness and settings contract, explicit iden
 
 The validation gates for this release include:
 
-- ESLint for JavaScript and a source-contract check for JSON, the three identity files, literal constants, version equality, and the placeholder translation layout.
+- ESLint for JavaScript and a source-contract check for JSON, the three identity files, literal constants, version equality, and translation roots matching the manifest ID.
 - Prettier formatting checks using the repository's configuration.
 - Behavioral tests with the built-in Node test runner for API readiness, settings registration, the theming hooks, the theme store, the automatic themes, and targeted identity changes.
 - Release tests for tag creation, stable and prerelease policies, interrupted uploads, draft recovery, and publication guards.

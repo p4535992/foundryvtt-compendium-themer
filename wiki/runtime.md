@@ -21,7 +21,7 @@ The runtime is JavaScript ES modules targeting Foundry VTT 14. Foundry loads the
 | `src/scripts/applications/icon-picker.js`     | `IconPickerApplication` and its `pickIcon()` launcher                                         |
 | `src/scripts/wrappers.js`                     | Optional libWrapper registrations; empty by default                                           |
 | `src/scripts/lib/libwrapper-shim.js`          | Attributed, limited libWrapper fallback                                                       |
-| `src/lang/`                                   | Translation JSON authored under the `__MODULE_ID__` root                                      |
+| `src/lang/`                                   | Translation JSON authored under the `compendium-themer` root                                  |
 | `src/templates/module-settings.hbs`           | Settings application template                                                                 |
 | `src/templates/folder-themes.hbs`             | Folder theme application template                                                             |
 | `src/templates/icon-picker.hbs`               | Icon picker template                                                                          |
@@ -34,7 +34,7 @@ Keep feature logic in the component that owns it. Add focused service or feature
 
 Only `src/module.json`, `package.json`, and `src/scripts/constants.js` need manual identity edits. Keep the three versions identical, the package name equal to the module id and `MODULE_ID`, and the manifest title equal to `MODULE_TITLE`. Constants are explicit exported string literals; paths, query names, and localization keys derive from them.
 
-The source language root is `__MODULE_ID__`. Build, watch, and hot mode transform that root structurally into the current module id. Sass receives `$module-id` from Vite, so `.#{$module-id}` scopes the generic `.module-settings` styles. Application class names and template filenames remain generic. See [configuration](configuration.md) for the identity contract.
+The translation root is `compendium-themer`. Build, watch, and hot mode validate it against the manifest and preserve the original JSON. Sass receives `$module-id` from Vite, so `.#{$module-id}` scopes the generic `.module-settings` styles. Application class names and template filenames remain generic. See [configuration](configuration.md) for the identity contract.
 
 Release packaging preserves the source version and generates release URLs. The API reports the installed package version, with `MODULE_VERSION` as a development fallback.
 
@@ -167,7 +167,7 @@ Use a licensed Foundry installation and a disposable world. Record the exact Fou
 5. Call `removeModule` and confirm the core look comes back on both clients.
 6. Open the settings window with both public opening methods. Toggle debug, close, reopen, and reload. Confirm persistence for that client, correct localization, and unchanged global hook debugging.
 7. Call `Promise.all([api.open(), api.openSettings()])` and confirm a single application instance and no duplicate listeners.
-8. Rename a test copy through the three identity files, rebuild, and verify translated keys, style scoping, template paths, and API identity. Test translation/style changes in watch and hot mode.
+8. Change the ID in a test copy of the manifest, package metadata, constants and translation roots, rebuild, and verify translated keys, style scoping, template paths, and API identity. Test translation/style changes in watch and hot mode.
 9. If a feature adds a wrapper, test real libWrapper and each supported fallback scenario explicitly.
 10. Confirm that the module opens no socket channel: `game.modules.get(MODULE_ID).socket` stays the manifest boolean and no remote action is registered.
 
