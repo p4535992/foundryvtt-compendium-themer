@@ -25,8 +25,8 @@ Keep runtime imports relative and use the `.js` extension. Read runtime identity
 
 ## Local setup
 
-- Node.js 24. The build tools require 24.14.1 or later. To launch the Foundry 14 Node distribution, use 24.22.3 or later on the Node 24 line selected by `.nvmrc`.
-- npm and the committed `package-lock.json` for reproducible installs.
+- The Node.js version pinned in `.nvmrc` for the build tools and Foundry 14.
+- The npm version in the `packageManager` field of `package.json` and the committed `package-lock.json`.
 - A separate, licensed Foundry VTT installation for runtime development and smoke testing.
 
 Foundry runs the generated JavaScript. Node, Vite, Sass, and linting tools are development dependencies.
