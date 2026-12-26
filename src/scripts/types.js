@@ -38,6 +38,14 @@
  */
 
 /**
+ * Theme for a folder inside one pack, indexed by its Foundry document ID.
+ * @typedef {object} PackFolderTheme
+ * @property {string} color - Hex background for the folder header, border and badge.
+ * @property {string} [colorText] - Hex foreground for the header and badge.
+ * @property {string} [badge] - Short plain text shown next to each direct entry.
+ */
+
+/**
  * One compendium pack theme applied by this module.
  * @typedef {object} Theme
  * @property {string} dataPack - Pack reference such as `mmm.mmmm`.
@@ -46,6 +54,7 @@
  * @property {string} [bannerImage] - Image path used as the pack banner.
  * @property {string} [backgroundColorText] - CSS background applied behind the label.
  * @property {string} [fontFamilyText] - CSS font family applied to the label.
+ * @property {Record<string, PackFolderTheme>} [packFolders] - Styles keyed by folder ID within this pack.
  */
 
 /**
@@ -92,6 +101,7 @@
  * @property {boolean} hideSource - Whether the pack source footer is hidden.
  * @property {boolean} removeBanners - Whether pack banner images are hidden.
  * @property {boolean} applyMinimalCss - Whether the compact directory layout is enabled.
+ * @property {boolean} wrapNames - Whether long pack titles and entry names can span multiple lines.
  * @property {boolean} autoTheme - Whether packs without an explicit theme derive one from their id (default true).
  * @property {number} autoThemeHue - Hue forced on every derived color, or -1 to follow the package and the compendium folder (default -1).
  * @property {number} autoThemeSaturation - Saturation of the derived colors as a percentage (default 60).

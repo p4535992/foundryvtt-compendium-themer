@@ -170,6 +170,17 @@ export class ModuleApi {
   }
 
   /**
+   * Resolve a folder style within a single pack, independently of world folders.
+   * @param {string} packId - Fully qualified pack reference.
+   * @param {string} folderId - ID of the Folder document inside the pack.
+   * @returns {import("./types.js").PackFolderTheme | null}
+   */
+  getPackFolderTheme(packId, folderId) {
+    const folders = this.getTheme(packId)?.packFolders;
+    return folders && Object.hasOwn(folders, folderId) ? folders[folderId] : null;
+  }
+
+  /**
    * Add or replace the compendium themes owned by another module.
    * @param {string} moduleId - Key used to group the themes.
    * @param {Theme | Theme[]} options - Theme definitions to store.

@@ -2,7 +2,7 @@
   "id": "compendium-themer",
   "title": "Compendium Themer",
   "description": "A very little module to add some custom compendium banner images, text color and style to the compendium directory. A small module to help better search for specific module compendiums when they start to be several.",
-  "version": "14.0.1",
+  "version": "14.0.2",
   "compatibility": {
     "minimum": "14",
     "verified": "14",
@@ -51,7 +51,7 @@
   },
   "url": "https://github.com/p4535992/foundryvtt-compendium-themer",
   "manifest": "https://github.com/p4535992/foundryvtt-compendium-themer/releases/latest/download/module.json",
-  "download": "https://github.com/p4535992/foundryvtt-compendium-themer/releases/download/14.0.1/module.zip",
+  "download": "https://github.com/p4535992/foundryvtt-compendium-themer/releases/download/14.0.2/module.zip",
   "license": "https://github.com/p4535992/foundryvtt-compendium-themer/blob/main/LICENSE",
   "readme": "https://github.com/p4535992/foundryvtt-compendium-themer/blob/main/README.md",
   "bugs": "https://github.com/p4535992/foundryvtt-compendium-themer/issues",

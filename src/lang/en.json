@@ -31,6 +31,10 @@
         "Name": "Apply Minimal CSS",
         "Hint": "Apply some style to the compendium directory for make the elements more small but still readable."
       },
+      "WrapNames": {
+        "Name": "Wrap long names",
+        "Hint": "Show compendium titles and entry names on multiple lines. Rows grow as needed, including in compact mode."
+      },
       "AutoTheme": {
         "Name": "Automatic colors and icons",
         "Hint": "Enabled by default: packs without a registered theme get a label color and an icon derived from their name, so spells, monsters, items, tables and journals use their own color and every other pack gets a stable color from its id. A registered theme always wins. Disable it to restore the core directory."

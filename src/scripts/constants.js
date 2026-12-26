@@ -8,7 +8,7 @@ export const MODULE_ID = "compendium-themer";
 /** Display name used in application windows. */
 export const MODULE_TITLE = "Compendium Themer";
 /** Source version validated against the manifest. */
-export const MODULE_VERSION = "14.0.1";
+export const MODULE_VERSION = "14.0.2";
 /** Base path for resources served by this module. */
 export const MODULE_PATH = `modules/${MODULE_ID}`;
 

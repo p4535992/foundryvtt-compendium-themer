@@ -4,6 +4,17 @@ All notable changes to this module are documented in this file. Group entries un
 
 ## [Unreleased]
 
+## [14.0.2] - 2026-12-26
+
+### Added
+
+- Wrap long pack titles and entry names by default in the directory and in open compendiums. A GM can turn off **Wrap long names** for the world.
+- Give folders inside a compendium their own colors and optional entry badges through `Theme.packFolders`. Modules can read a folder style with `getPackFolderTheme(packId, folderId)`.
+
+### Fixed
+
+- Keep themes and badges visible in open compendiums when a display setting changes.
+
 ## [14.0.1] - 2026-12-19
 
 ### Fixed

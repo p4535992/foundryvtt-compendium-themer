@@ -31,6 +31,10 @@
         "Name": "Applica CSS minimale",
         "Hint": "Applica uno stile alla directory dei compendi per rendere gli elementi più compatti ma ancora leggibili."
       },
+      "WrapNames": {
+        "Name": "Nomi su più righe",
+        "Hint": "Mostra su più righe i titoli dei compendi e i nomi delle voci al loro interno. Le righe si adattano al testo anche in modalità compatta."
+      },
       "AutoTheme": {
         "Name": "Colori e icone automatici",
         "Hint": "Attivo per impostazione predefinita: i compendi senza un tema registrato ricevono un colore dell'etichetta e un'icona derivati dal nome, così incantesimi, mostri, oggetti, tabelle e diari usano un colore proprio e ogni altro compendio riceve un colore stabile dal suo id. Un tema registrato ha sempre la precedenza. Disattivalo per ripristinare la directory standard."

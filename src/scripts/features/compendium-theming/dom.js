@@ -45,11 +45,14 @@ export const DEFAULT_OPTIONS = Object.freeze({
   hideSource: false,
   removeBanners: true,
   applyMinimalCss: false,
+  wrapNames: true,
   autoTheme: true,
 });
 
 /** Original values recorded for every element written by this module. */
 const SNAPSHOTS = new WeakMap();
+const BADGE_CLASS = `${MODULE_ID}-folder-badge`;
+const WRAP_ATTRIBUTE = `data-${MODULE_ID}-wrap-names`;
 
 /**
  * Read every element matching a selector, tolerating a missing API.
@@ -154,6 +157,7 @@ function restoreElement(element) {
  */
 export function resetTheming(root = globalThis.document) {
   if (!root) return;
+  for (const badge of queryAll(root, `.${BADGE_CLASS}`)) badge.remove();
   const elements = [];
   if (root instanceof Element && root.matches(THEMED_SELECTOR)) elements.push(root);
   elements.push(...queryAll(root, THEMED_SELECTOR));
@@ -323,12 +327,53 @@ function themeEntry(entry, theme, options) {
 }
 
 /**
- * Theme the header banner of an opened compendium pack.
+ * Style only the named folders inside the current pack. Nested folders get their own rules.
  * @param {Element} container
- * @param {Theme} theme
+ * @param {NonNullable<Theme["packFolders"]>} folders
  * @returns {void}
  */
-export function applyPackHeader(container, theme) {
+function applyPackFolders(container, folders) {
+  for (const folder of queryAll(container, ".folder[data-folder-id]")) {
+    const id = folder.getAttribute("data-folder-id");
+    if (!id || !Object.hasOwn(folders, id)) continue;
+    const { color, colorText, badge } = folders[id];
+    const header = folder.querySelector(":scope > .folder-header");
+    const list = folder.querySelector(":scope > .subdirectory");
+    if (header instanceof HTMLElement) {
+      setStyle(header, "background-color", color);
+      if (colorText) {
+        setStyle(header, "color", colorText);
+        setStyle(header, "text-shadow", "none");
+      }
+    }
+    if (!(list instanceof HTMLElement)) continue;
+    setStyle(list, "border-left-color", color);
+    if (!badge) continue;
+    const title = header?.querySelector(".folder-name")?.textContent?.trim();
+    for (const row of queryAll(list, ":scope > .entry[data-entry-id]")) {
+      const tag = row.ownerDocument.createElement("span");
+      tag.className = BADGE_CLASS;
+      tag.textContent = badge;
+      tag.title = title || badge;
+      if (title) tag.setAttribute("aria-label", title);
+      tag.style.backgroundColor = color;
+      if (colorText) tag.style.color = colorText;
+      row.append(tag);
+    }
+  }
+}
+
+/**
+ * Theme the header and internal folders of an opened compendium pack.
+ * @param {Element} container
+ * @param {Theme | null} theme
+ * @param {boolean} [wrapNames] - Allow long names to span multiple lines.
+ * @returns {void}
+ */
+export function applyPackHeader(container, theme, wrapNames = DEFAULT_OPTIONS.wrapNames) {
+  if (wrapNames) setAttribute(container, WRAP_ATTRIBUTE, "pack");
+  if (!theme) return;
+  if (theme.packFolders) applyPackFolders(container, theme.packFolders);
   const banner = container.querySelector(".header-banner");
   const image = theme.bannerImage;
   if (banner instanceof HTMLElement && image && image !== BANNER_NONE && image !== BANNER_CORE) {
@@ -368,7 +413,9 @@ function themeDirectory(directory, index, options, themed) {
   const alignment = options.applyMinimalCss ? "start" : options.labelAlignment;
   for (const entry of queryAll(directory, "[data-pack]")) {
     if (!(entry instanceof HTMLElement)) continue;
-    if (!options.applyMinimalCss) setStyle(entry, "height", `${options.bannerHeight}px`);
+    if (options.wrapNames) setAttribute(entry, WRAP_ATTRIBUTE, "tile");
+    if (!options.applyMinimalCss)
+      setStyle(entry, options.wrapNames ? "min-height" : "height", `${options.bannerHeight}px`);
     applyLabelAlignment(entry, alignment);
     themed.add(entry);
     // Entries without a theme still go through the banner resolution, because
@@ -402,8 +449,7 @@ export function applyThemes(root = globalThis.document, { themes = {}, options =
   for (const container of containers) {
     if (themed.has(container)) continue;
     const theme = index.get(container.getAttribute("data-pack"));
-    if (!theme) continue;
-    if (container.querySelector(".header-banner")) applyPackHeader(container, theme);
-    else themeEntry(container, theme, resolvedOptions);
+    if (container.querySelector(".header-banner")) applyPackHeader(container, theme ?? null, resolvedOptions.wrapNames);
+    else if (theme) themeEntry(container, theme, resolvedOptions);
   }
 }

@@ -181,19 +181,21 @@ async function waitUntil(check) {
 }
 
 test("watcher copies newly created resources and removes deleted resources", async (t) => {
+  // Node runs after hooks in registration order. Stop writes before fixture cleanup.
+  let close;
+  t.after(() => close?.());
   const root = await fixture(t);
   const sourceRoot = path.join(root, "src");
   const targetRoot = await prepareModuleDirectory({ projectRoot: root });
   await syncStaticResources({ sourceRoot, targetRoot, expectedId: "old-module" });
   const errors = [];
-  const close = watchStaticResources({
+  close = watchStaticResources({
     sourceRoot,
     targetRoot,
     expectedId: "old-module",
     debounce: 10,
     onError: (error) => errors.push(error),
   });
-  t.after(close);
   const file = path.join(sourceRoot, "templates/fresh.hbs");
   const copied = path.join(targetRoot, "templates/fresh.hbs");
   await write(file, "First");
@@ -231,6 +233,8 @@ test("source checks and static copying reject a stale language root", async (t) 
 });
 
 test("build and hot mode serve the exact source translation bytes", async (t) => {
+  let plugin;
+  t.after(() => plugin?.closeWatcher());
   const root = await fixture(t);
   const authored = Buffer.from('{ "copied-module": { "title": "Module settings", "literal": "old-module" } }\n');
   await write(path.join(root, "src/lang/en.json"), authored);
@@ -274,7 +278,7 @@ test("build and hot mode serve the exact source translation bytes", async (t) =>
   assert.doesNotMatch(stylesheet, /\.old-module\s*\{/u);
   for (const [file, bytes] of originals) assert.deepEqual(await fs.readFile(path.join(root, file)), bytes, file);
 
-  const plugin = createResourcesPlugin({ projectRoot: root, mode: "development" });
+  plugin = createResourcesPlugin({ projectRoot: root, mode: "development" });
   let middleware;
   const errors = [];
   await plugin.configureServer({
@@ -293,7 +297,6 @@ test("build and hot mode serve the exact source translation bytes", async (t) =>
       },
     },
   });
-  t.after(() => plugin.closeWatcher());
   let served;
   await middleware(
     { url: "/modules/copied-module/lang/en.json" },

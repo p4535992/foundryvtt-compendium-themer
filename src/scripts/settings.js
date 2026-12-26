@@ -17,6 +17,7 @@ export const SETTING_KEYS = Object.freeze({
   hideSource: "hideSource",
   labelAlignment: "labelAlignment",
   applyMinimalCss: "applyMinimalCss",
+  wrapNames: "wrapNames",
   autoTheme: "autoTheme",
   autoThemeHue: "autoThemeHue",
   autoThemeSaturation: "autoThemeSaturation",
@@ -234,6 +235,17 @@ export function registerSettings() {
     config: true,
     type: Boolean,
     default: false,
+    restricted: true,
+    onChange: scheduleRefresh,
+  });
+
+  game.settings.register(MODULE_ID, SETTING_KEYS.wrapNames, {
+    name: translationKey("Settings.WrapNames.Name"),
+    hint: translationKey("Settings.WrapNames.Hint"),
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
     restricted: true,
     onChange: scheduleRefresh,
   });

@@ -94,6 +94,27 @@ await game.modules.get("compendium-themer").api.addModule("mmm", [
 ]);
 ```
 
+### Folders inside a pack
+
+The optional `Theme.packFolders` field maps folder document IDs to styles within the specified pack. Each style requires a hexadecimal `color` for the header, left border and badge. Set `colorText` to change the foreground. An optional `badge` adds plain text to each direct entry. Child folders use their own settings.
+
+A GM can register a theme even when the pack is locked. Themer stores the configuration in the world and leaves the pack documents unchanged. Use `setFolderTheme` for a world folder that groups entire packs.
+
+```js
+const api = await game.modules.get("compendium-themer").api.whenReady;
+const dataPack = "acme.adventures";
+await api.addModule("acme", {
+    dataPack,
+    packFolders: {
+        D5eAdvLevels0102: { color: "#50c878", colorText: "#102416", badge: "01-02" },
+        D5eAdvLevels1920: { color: "#5f0100", badge: "19-20" },
+    },
+});
+const style = api.getPackFolderTheme(dataPack, "D5eAdvLevels0102");
+```
+
+`getPackFolderTheme(packId, folderId)` returns the style or `null` if the pack has no rule for that folder. Pass all of the module's pack themes in one `addModule` call. Omitting a previously registered folder restores its original appearance.
+
 ### `removeModule(moduleId)`
 
 Removes the themes owned by one module and repaints the rendered directory, so the core look comes back. The stored configuration is a world setting, therefore the core synchronizes it to every client and each of them repaints its own directory.

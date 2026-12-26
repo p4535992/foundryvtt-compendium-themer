@@ -5,8 +5,8 @@
 
 ![Latest Release Download Count](https://img.shields.io/github/downloads/p4535992/foundryvtt-compendium-themer/latest/module.zip?color=2b82fc&label=DOWNLOADS&style=for-the-badge)
 [![Forge Installs](https://img.shields.io/badge/dynamic/json?label=Forge%20Installs&query=package.installs&suffix=%25&url=https%3A%2F%2Fforge-vtt.com%2Fapi%2Fbazaar%2Fpackage%2Fcompendium-themer&colorB=006400&style=for-the-badge)](https://forge-vtt.com/bazaar#package=compendium-themer)
-![Foundry Core Compatible Version](https://img.shields.io/badge/dynamic/json.svg?url=https%3A%2F%2Fraw.githubusercontent.com%2Fp4535992%2Ffoundryvtt-compendium-themer%2Fmaster%2Fsrc%2Fmodule.json&label=Foundry%20Version&query=$.compatibility.verified&colorB=orange&style=for-the-badge)
-![Latest Version](https://img.shields.io/badge/dynamic/json.svg?url=https%3A%2F%2Fraw.githubusercontent.com%2Fp4535992%2Ffoundryvtt-compendium-themer%2Fmaster%2Fsrc%2Fmodule.json&label=Latest%20Release&prefix=v&query=$.version&colorB=red&style=for-the-badge)
+![Foundry Core Compatible Version](https://img.shields.io/badge/dynamic/json.svg?url=https%3A%2F%2Fraw.githubusercontent.com%2Fp4535992%2Ffoundryvtt-compendium-themer%2Fmain%2Fsrc%2Fmodule.json&label=Foundry%20Version&query=$.compatibility.verified&colorB=orange&style=for-the-badge)
+![Latest Version](https://img.shields.io/badge/dynamic/json.svg?url=https%3A%2F%2Fraw.githubusercontent.com%2Fp4535992%2Ffoundryvtt-compendium-themer%2Fmain%2Fsrc%2Fmodule.json&label=Latest%20Release&prefix=v&query=$.version&colorB=red&style=for-the-badge)
 [![Foundry Hub Endorsements](https://img.shields.io/endpoint?logoColor=white&url=https%3A%2F%2Fwww.foundryvtt-hub.com%2Fwp-json%2Fhubapi%2Fv1%2Fpackage%2Fcompendium-themer%2Fshield%2Fendorsements&style=for-the-badge)](https://www.foundryvtt-hub.com/package/compendium-themer/)
 ![GitHub all releases](https://img.shields.io/github/downloads/p4535992/foundryvtt-compendium-themer/total?style=for-the-badge)
 
@@ -22,7 +22,25 @@ Compendium Themer styles the compendium directory so a large library stays reada
 
 ## Screenshots
 
-The screenshots come from a Foundry VTT 14.371 session with the **dnd5e** system. The directory and pack window sections show the same three phases, left to right:
+### Long names and folder badges in 14.0.2
+
+Long pack titles, folder names inside packs and entry names now wrap by default. A GM can turn this off for the world under **Configure Settings → Compendium Themer → Wrap long names**.
+
+These five screenshots use sample adventures rendered in Chromium with the Foundry VTT 14.371 templates. Compare the same pack at the same width. The last column also shows how a module can [color folders and add badges](wiki/api/api.md#folders-inside-a-pack) to show level ranges.
+
+|                               Wrapping off                               |                              Wrapping on (default)                              |                                     Folder colors and badges                                     |
+| :----------------------------------------------------------------------: | :-----------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------: |
+| ![Truncated pack title and adventure name](./wiki/v14-pack-wrap-off.png) | ![Full pack title and adventure name on two lines](./wiki/v14-pack-wrap-on.png) | ![Color-coded level folders and badges beside each adventure](./wiki/v14-pack-folder-badges.png) |
+
+In the directory, banner height becomes a minimum. In compact mode the package name moves below the title when visible.
+
+|                                      Banner layout                                      |                                         Compact layout                                          |
+| :-------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------: |
+| ![Long pack names on banners with room for status icons](./wiki/v14-directory-wrap.png) | ![The same titles in compact rows with the source below](./wiki/v14-directory-compact-wrap.png) |
+
+### Reading the comparisons below
+
+The remaining screenshots come from a Foundry VTT 14.371 session with the **dnd5e** system. The directory and pack window sections show the same three phases from left to right.
 
 - **Before** — the client with no theme: the core directory, or the core pack window.
 - **After** — the automatic theme, which the module applies by default: it derives a label color from the pack id and an icon from the pack name.
@@ -50,11 +68,11 @@ The setting lives in Foundry's **Configure Settings** window, under the module s
 
 ![Compendium backgrounds setting](./wiki/v14-banners-setting.png)
 
-A compendium folder theme overrides the setting for its packs, and the compact layout replaces the banner with a one-line row, so it hides the backgrounds whatever the setting says.
+A compendium folder theme overrides the setting for its packs, and the compact layout replaces the banner with a compact row, so it hides the backgrounds whatever the setting says.
 
 ### Compact layout
 
-`applyMinimalCss` replaces the banner with a one-line row.
+`applyMinimalCss` replaces the banner with a compact row.
 
 |       **Before** — no theme        |    **After** — automatic theme     |     **Use Case** — compact layout     |
 | :--------------------------------: | :--------------------------------: | :-----------------------------------: |
@@ -149,6 +167,8 @@ To install this module manually:
 ON DEMAND you can ask me to add other modules by open a issue on the github.
 
 ## Public API
+
+Modules can [style folders inside a pack](wiki/api/api.md#folders-inside-a-pack) and add a text badge to each entry. Folder IDs keep those styles in place when a name is translated.
 
 Macros can look up a pack’s theme or open settings. See the [module API guide](wiki/api/api.md) for examples and integration options.
 

@@ -7,6 +7,7 @@
 
 import { MODULE_ID, MODULE_PATH } from "../../constants.js";
 import { logger } from "../../logger.js";
+import { isHexColor } from "./color.js";
 import { isPackId } from "./pack-id.js";
 
 /** World-scoped setting that stores themes added at runtime. */
@@ -95,7 +96,27 @@ function isPlainObject(value) {
 }
 
 /**
- * Keep only the known string fields of one theme definition.
+ * Copy a pack's folder styles without keeping references to caller objects.
+ * @param {unknown} entries
+ * @returns {Record<string, import("../../types.js").PackFolderTheme> | null}
+ */
+function normalizePackFolders(entries) {
+  if (!isPlainObject(entries)) return null;
+  const folders = {};
+  for (const [id, entry] of Object.entries(entries)) {
+    if (!/^[a-zA-Z0-9_-]+$/u.test(id) || id === "__proto__" || !isPlainObject(entry)) return null;
+    const { color, colorText, badge } = entry;
+    if (!isHexColor(color) || (colorText !== undefined && !isHexColor(colorText))) return null;
+    if (badge !== undefined && typeof badge !== "string") return null;
+    folders[id] = { color: color.trim().replace(/^#?/u, "#") };
+    if (colorText) folders[id].colorText = colorText.trim().replace(/^#?/u, "#");
+    if (badge?.trim()) folders[id].badge = badge.trim();
+  }
+  return folders;
+}
+
+/**
+ * Keep only the supported fields of one theme definition.
  * @param {unknown} entry
  * @returns {Theme | null}
  */
@@ -109,6 +130,11 @@ export function normalizeTheme(entry) {
     theme[field] = value;
   }
   if (!isPackId(theme.dataPack)) return null;
+  if (entry.packFolders !== undefined) {
+    const folders = normalizePackFolders(entry.packFolders);
+    if (!folders) return null;
+    theme.packFolders = folders;
+  }
   return theme;
 }
 
@@ -178,7 +204,7 @@ export async function addModuleTheme(moduleId, options) {
   if (!entries.length) throw new TypeError("addModule | at least one theme is required.");
   const themes = entries.map((entry) => normalizeTheme(entry));
   if (themes.some((theme) => theme === null)) {
-    throw new TypeError("addModule | every theme needs a dataPack such as `module.pack` and string fields.");
+    throw new TypeError("addModule | every theme needs a dataPack such as `module.pack` and valid theme fields.");
   }
   const stored = getStoredThemes();
   stored[moduleId] = /** @type {Theme[]} */ (themes);

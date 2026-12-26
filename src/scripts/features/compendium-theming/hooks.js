@@ -13,7 +13,6 @@ import { isPackId } from "./pack-id.js";
 import { getThemes } from "./theme-store.js";
 
 let registered = false;
-let pendingRefresh;
 let pendingReload;
 
 /**
@@ -44,6 +43,7 @@ export function readThemeOptions() {
     hideSource: Boolean(read("hideSource", false)),
     removeBanners: Boolean(read("removeBanners", true)),
     applyMinimalCss: Boolean(read("applyMinimalCss", false)),
+    wrapNames: read("wrapNames", true) !== false,
     autoTheme: Boolean(read("autoTheme", true)),
     autoThemeHue: Number.isFinite(autoThemeHue) ? autoThemeHue : -1,
     autoThemeSaturation: Number.isFinite(autoThemeSaturation) ? autoThemeSaturation : 60,
@@ -69,12 +69,12 @@ export function refreshTheming(root = globalThis.document) {
  * @returns {void}
  */
 export function scheduleRefresh() {
-  clearTimeout(pendingRefresh);
-  pendingRefresh = setTimeout(() => refreshTheming(), 50);
+  // A document-wide reset also clears badges and styles from open windows.
+  scheduleThemeReload();
 }
 
 /**
- * Apply the theme of the opened pack to its window header.
+ * Apply the theme to an open pack's header and internal folders.
  *
  * Foundry 13 and 14 do not expose the pack reference as a `data-pack` attribute
  * on the window element, so the collection id comes from the rendered
@@ -87,11 +87,12 @@ export function refreshPackTheming(application, element) {
   const packId = application?.collection?.metadata?.id;
   if (!packId || !element) return;
   try {
-    // Restore the core header first, so a removed theme stops applying to a
+    // Restore the core markup first, so a removed theme stops applying to a
     // window that is already open.
     resetTheming(element);
-    const theme = resolveTheme(packId);
-    if (theme) applyPackHeader(element, theme);
+    const options = readThemeOptions();
+    const theme = resolveTheme(packId, options);
+    applyPackHeader(element, theme, options.wrapNames);
   } catch (error) {
     reportError("Applying the compendium pack theme", error, { notify: false });
   }
@@ -100,11 +101,11 @@ export function refreshPackTheming(application, element) {
 /**
  * Resolve the theme applied to one pack, including the derived automatic theme.
  * @param {string} packId - Pack reference such as `dnd5e.items`.
+ * @param {ThemeOptions} [options] - Current display preferences.
  * @returns {import("../../types.js").Theme | null}
  */
-export function resolveTheme(packId) {
+export function resolveTheme(packId, options = readThemeOptions()) {
   if (!isPackId(packId)) return null;
-  const options = readThemeOptions();
   return indexThemes(withAutoThemes(getThemes(), options)).get(packId) ?? null;
 }
 

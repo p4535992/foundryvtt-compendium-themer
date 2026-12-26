@@ -25,6 +25,7 @@ import {
   withAutoThemes,
 } from "../src/scripts/features/compendium-theming/auto-theme.js";
 import { indexThemes } from "../src/scripts/features/compendium-theming/dom.js";
+import { normalizeTheme } from "../src/scripts/features/compendium-theming/theme-store.js";
 import {
   isImagePath,
   normalizeAssetList,
@@ -72,9 +73,9 @@ test("lifecycle exposes the public API after services are ready", async (t) => {
   globalThis.game = {
     modules: new Map([[moduleApi.id, installedModule]]),
     settings: {
-      register(namespace, key) {
+      register(namespace, key, options) {
         assert.equal(phase, "init");
-        registered.push({ namespace, key });
+        registered.push({ namespace, key, options });
       },
       registerMenu(namespace, key, options) {
         assert.equal(phase, "init");
@@ -121,6 +122,7 @@ test("lifecycle exposes the public API after services are ready", async (t) => {
       "hideSource",
       "labelAlignment",
       "applyMinimalCss",
+      "wrapNames",
       "autoTheme",
       "autoThemeHue",
       "autoThemeSaturation",
@@ -128,6 +130,11 @@ test("lifecycle exposes the public API after services are ready", async (t) => {
     ],
   );
   assert.ok(registered.every((entry) => entry.namespace === MODULE_ID));
+  const wrap = registered.find((entry) => entry.key === "wrapNames").options;
+  assert.equal(wrap.type, Boolean);
+  assert.equal(wrap.default, true);
+  assert.equal(wrap.scope, "world");
+  assert.equal(wrap.onChange, registered.find((entry) => entry.key === "applyMinimalCss").options.onChange);
   assert.equal(menus.length, 2);
   assert.deepEqual(
     menus.map((entry) => entry.key),
@@ -757,6 +764,22 @@ test("the theme index resolves one theme per pack and keeps the last definition"
   assert.equal(index.get("acme.items").colorText, "#222222");
   assert.equal(index.get("not a pack"), undefined);
   assert.equal(indexThemes().size, 0);
+
+  const folder = { color: " 50c878 ", colorText: "#102416", badge: " 01-02 " };
+  const theme = normalizeTheme({ dataPack: "acme.items", packFolders: { levels01: folder } });
+  folder.badge = "changed";
+  const api = new ModuleApi();
+  api.getTheme = (id) => (id === "acme.items" ? theme : null);
+  assert.deepEqual(api.getPackFolderTheme("acme.items", "levels01"), {
+    color: "#50c878",
+    colorText: "#102416",
+    badge: "01-02",
+  });
+  assert.equal(api.getPackFolderTheme("acme.spells", "levels01"), null);
+  assert.equal(api.getPackFolderTheme("acme.items", "toString"), null);
+  for (const invalid of [{ color: "red" }, { color: "#fff", badge: 1 }, { color: "#fff", colorText: "url(x)" }]) {
+    assert.equal(normalizeTheme({ dataPack: "acme.items", packFolders: { levels01: invalid } }), null);
+  }
 });
 
 test("a folder theme keeps the known fields and drops the blank ones", () => {
